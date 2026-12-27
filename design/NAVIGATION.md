@@ -1,5 +1,31 @@
 # Navigation evidence
 
-The implemented Flutter launch destination is the counter home page assigned to MaterialApp.home. No product navigation graph has been approved.
+The Flutter client still launches the counter demo. The approved [Stitch project](https://stitch.google.com/projects/5957279063089892051) supplies visuals. Its project and screen listings expose no interaction graph.
 
-For each proposed transition record source project and node, user action, destination node, presentation type, back behavior, authentication requirement and evidence. Obtain a prototype connection or developer confirmation before wiring the route. The screen inventory is a catalog and its order has no routing significance. Review deep-link entry and invalid or inaccessible group destinations when the corresponding flows are specified.
+## Observed dashboard links
+
+On 2026-12-28 the Home — Home Dashboard HTML (`node_16437136800978934124`) contained these fragment links. The third column identifies possible matches in the [inventory](SCREEN_INVENTORY.md). The links themselves do not specify destination nodes.
+
+| Trigger | Observed href | Candidate destination |
+| --- | --- | --- |
+| Home tab | `#home` | Home — Home Dashboard (`node_16437136800978934124`) |
+| Groups tab and groups section link | `#groups` | Groups — Groups Overview (`node_2213348560850212346`) |
+| Activity tab | `#activity` | Activity — Activity Overview (`node_12087676546187724023`) |
+| Profile tab | `#profile` | Profile — Profile Overview (`node_5890033547523392864`) |
+| Debt summary link | `#all-debts` | Home — Consolidated Balances (`node_12937300178377290809`) |
+| Group cards | `#flat-402`, `#goa-weekend`, `#office-chai` | Groups — Group Details — Expenses (`node_9325677344112653647`) |
+
+## Flows to confirm
+
+These review scenarios group related designs by task. Arrows indicate proposed steps only. Dialogs are overlays. Confirm each trigger and destination with a prototype or developer before implementation.
+
+| Task | Proposed sequence | Open decision |
+| --- | --- | --- |
+| Enter the app | Splash Screen → Welcome Screen → Sign In → Home Dashboard | When can returning users skip onboarding? Where do Register and Forgot & Reset Password return? |
+| Create a group | Groups Overview → Create or Join Group → Group Created Confirmation (dialog) → Group Details — Expenses | Does joining bypass confirmation? How are Balances and Group Members & Settings opened? |
+| Add a bill | Home Dashboard → Select Group for Add Bill → Add Shared Expense → Configure Expense Split → Add Shared Expense | Does saving open Expense Details or return to the group? When is Offline Bill Queue shown? |
+| Send a payment | Settlements Overview → Individual Balance Details → Settlement Payment Options (dialog) → UPI Payment Handoff (dialog) → Mark Payment Sent (dialog) | What happens on return or cancellation from UPI? |
+| Review a payment | Pending payment → Confirm Payment Receipt (dialog) or Reject Settlement | Which screen opens the pending payment for the recipient? |
+| Track personal spending | Personal Expense Dashboard → Add & History | Where is the entry point? Analytics is marked V2 Planned. |
+
+Activity and Profile have dashboard links. Widget taps and website entry points remain unspecified. For each transition, record the source and target IDs, trigger, presentation, back or dismissal behavior, authentication requirements and evidence. Confirm deep links and inaccessible group handling separately.
