@@ -51,7 +51,7 @@ class Security {
     @Bean SecurityFilterChain chain(HttpSecurity http) throws Exception {
         return http.csrf(c -> c.disable())
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .authorizeHttpRequests(a -> a.requestMatchers("/api/auth/me", "/api/dashboard").authenticated()
+            .authorizeHttpRequests(a -> a.requestMatchers("/api/auth/me", "/api/dashboard", "/api/groups", "/api/groups/**").authenticated()
                 .requestMatchers("/api/auth/register", "/api/auth/login", "/api/auth/refresh",
                     "/api/auth/google", "/api/auth/google/link", "/api/auth/verify-email",
                     "/api/auth/resend-verification", "/api/auth/logout", "/api/auth/forgot-password", "/api/auth/reset-password")

@@ -5,11 +5,16 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
 @Repository
-class DashboardRepository {
+public class DashboardRepository {
     private final JdbcClient db;
 
     DashboardRepository(JdbcClient db) {
         this.db = db;
+    }
+
+    public boolean blocksExit(UUID actor, UUID group) {
+        return debts(actor).stream().anyMatch(d -> group.equals(d.groupId()))
+            || pending(actor).stream().anyMatch(p -> group.equals(p.groupId()));
     }
 
     List<Group> groups(UUID actor) {

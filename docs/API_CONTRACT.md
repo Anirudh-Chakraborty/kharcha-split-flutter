@@ -35,3 +35,7 @@ GET /api/dashboard with Bearer access token and no caller ID. Validate JWT and a
 - pending contains id, groupId, personId, personName, amountPaise and incoming (true when awaiting your confirmation), newest first then ID. These records also drive reminders.
 
 No pagination for this snapshot. No writes. Unexpected failures return 500 INTERNAL. Retry once after session refresh on 401 and never substitute zeros for errors.
+
+## Phase 3 groups
+
+Bearer session required under /api/groups. GET collection returns {groups:[{groupId,groupName}]} ordered as dashboard. GET /{id} returns groupId, groupName, admin (caller), members (id, fullName, admin, self ordered by name then ID), nullable code and link. Collections are complete. POST collection {name} (trimmed, 1–100) returns details. POST /preview {code} returns groupName, creatorName and memberCount only. POST /join {code} returns details. POST /{id}/revoke and /{id}/regenerate require creator and return updated details. POST /{id}/leave returns 204. Other successes 200. Invalid inputs 400, expired session 401, forbidden 403, invalid/revoked invitation 404, duplicate membership or blocked leave 409. Never put invitation credentials in API URLs.

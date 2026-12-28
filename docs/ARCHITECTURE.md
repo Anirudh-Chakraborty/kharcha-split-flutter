@@ -17,7 +17,19 @@ Consult BUSINESS_RULES.md before changing arithmetic, API_CONTRACT.md before int
 
 Flutter starts in the auth feature. AuthState serializes actions. AuthRepository keeps access and refresh credentials together in platform secure storage. On startup and resume, GET me validates the session and a 401 triggers one refresh. Network failure allows retry. Sign-out clears local storage even if server revocation fails. A failed remote logout leaves credentials valid until rotation or expiry.
 
-Run the Maven wrapper in backend with Java 24 (source release 17). Supply DB_URL (default jdbc:postgresql://localhost:5432/kharcha_dev), DB_USER (default kharcha_app), DB_PASSWORD if needed and JWT_SECRET (base64 of at least 32 random bytes). Use a persistent secret manager in production. For an ephemeral local key run `JWT_SECRET="$(openssl rand -base64 32)" ./mvnw spring-boot:run -Dspring-boot.run.arguments=--server.address=127.0.0.1`. Run `./mvnw clean verify` against a disposable PostgreSQL database with schema creation permission. Tests use the dedicated kharcha_auth_test schema and leave synthetic rows.
+Run the Maven wrapper in backend with Java 24 (source release 17). Supply DB_URL (default jdbc:postgresql://localhost:5432/kharcha_dev), DB_USER (default kharcha_app), DB_PASSWORD if needed and JWT_SECRET (base64 of at least 32 random bytes). Use a persistent secret manager in production. For development run `backend/run-local` from the repository root on every start. Create a trusted, Git-ignored backend/.env.local (mode 600, shell assignments only) with JWT_SECRET (generate once with `openssl rand -base64 32`) and GOOGLE_WEB_CLIENT_ID matching Flutter. Bare Maven and IDE main-class launches do not load it. Run `./mvnw clean verify` against a disposable PostgreSQL database with schema creation permission. Tests use the dedicated kharcha_auth_test schema and leave synthetic rows.
+
+Without a mail host the launcher uses the loopback-only local-inbox profile. Register a unique lowercase address ending in @example.test and paste the code from the matching private backend/.env.inbox file into the app. Recovery uses the same inbox. Other addresses receive nothing. Delete test messages after use. Never deploy this profile or local files.
+
+For Gmail add these assignments to backend/.env.local and restart. Use a dedicated sender with two-step verification and a Google app password (https://support.google.com/accounts/answer/185833). Never use the account password. Production uses injected secrets and real SMTP only.
+
+```sh
+SPRING_MAIL_HOST=smtp.gmail.com
+SPRING_MAIL_PORT=587
+SPRING_MAIL_USERNAME='your-address@gmail.com'
+MAIL_FROM="$SPRING_MAIL_USERNAME"
+SPRING_MAIL_PASSWORD='replace-with-app-password'
+```
 
 Enable verification and recovery with MAIL_FROM, SPRING_MAIL_HOST, SPRING_MAIL_PORT (usually 587), SPRING_MAIL_USERNAME and SPRING_MAIL_PASSWORD. SMTP requires authentication and STARTTLS. With no host or sender configured recovery accepts requests silently and sends nothing. Delivery is asynchronous and best effort. Monitor failures and configure a durable mail queue before relying on retries.
 
@@ -31,6 +43,12 @@ Spring Security verifies HS256 access tokens. The current-user service checks th
 2. In Clients create an Android OAuth client for package `com.example.kharcha` per signing SHA-1. Run `./gradlew :app:signingReport` in frontend/android to obtain SHA-1 and SHA-256 for each variant. This checkout uses debug signing even for release. Replace it before distributing. For Play distribution register the Play app signing certificate from App integrity. Register a separate client for locally installed release builds if signed differently. Record each Android client ID in deployment configuration. Android selects it via package and certificate automatically.
 3. In Clients create a Web application client in that project for the server. No redirect URI is needed for native ID token exchange. Set GOOGLE_WEB_CLIENT_ID in the server environment and pass the identical public ID to Flutter with `flutter run --dart-define=GOOGLE_WEB_CLIENT_ID="$GOOGLE_WEB_CLIENT_ID" --dart-define=API_BASE_URL="$API_BASE_URL"`. Never ship client secrets. No Firebase configuration is needed.
 4. Spring verifies RS256 using Google's public keys, issuer, audience, expiry and email verification before looking up the immutable subject. Missing audience disables Google. A matching email requires a verified local account and current password with fresh Google authentication. No Google credential is persisted by Kharcha. Session issuance and rotation remain shared.
-5. Set MAIL_FROM to a provider-approved address and use the SMTP variables above with STARTTLS and a trusted certificate. Set VERIFY_URL and RESET_URL to trusted HTTPS landing pages without fragments. Optional links carry the code in the fragment. Keep analytics and third-party scripts off those pages. The app uses copy/paste of the emailed code and does not require a hosted page. No mail is delivered without SMTP. Disable mail debug and request body logging. Check delivery using a controlled inbox before rollout.
+5. Set MAIL_FROM to a provider-approved address and use the SMTP variables above with STARTTLS and a trusted certificate. Set VERIFY_URL and RESET_URL to trusted HTTPS landing pages without fragments. Optional links carry the code in the fragment. Keep analytics and third-party scripts off those pages. The app uses copy/paste of the emailed code and does not require a hosted page. External delivery requires SMTP. Disable mail debug and request body logging. Check delivery using a controlled inbox before rollout.
 
 See [Google ID token verification](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token), [Android signing certificates](https://developers.google.com/android/guides/client-auth) and [Flutter Android setup](https://pub.dev/packages/google_sign_in_android).
+
+## Phase 3 group management
+
+The authenticated dashboard supplies the Groups list and per-group net position. GroupView uses GroupState and GroupRepository for details, previews and mutations. Membership changes reload the shell snapshot. Android handles kharcha://join/<code> in MainActivity. Pasting the link also works. A link starts preview only after sign-in. Joining requires explicit confirmation. Custom schemes have no verified domain ownership. Review verified HTTPS app links before distribution.
+
+Keep the pre-existing startup configuration and dashboard error-handling issues open for separate resolution. Check required runtime settings including JWT_SECRET and the API base URL at startup. Review dashboard session recovery and error presentation independently of group requests.

@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+umask 077
+set -a
+. ./.env.local
+set +a
+: "${JWT_SECRET:?Missing JWT_SECRET}" "${GOOGLE_WEB_CLIENT_ID:?Missing Google web client ID}"
+if [ -z "${SPRING_MAIL_HOST:-}" ]; then
+  export MAIL_FROM=dev@example.test
+  export SPRING_PROFILES_ACTIVE=local-inbox
+  mkdir -p .env.inbox
+  chmod 700 .env.inbox
+else
+  : "${SPRING_MAIL_USERNAME:?}" "${SPRING_MAIL_PASSWORD:?}" "${MAIL_FROM:?}"
+fi
+exec ./mvnw spring-boot:run -Dspring-boot.run.arguments=--server.address=127.0.0.1

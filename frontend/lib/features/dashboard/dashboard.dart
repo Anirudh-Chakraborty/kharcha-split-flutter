@@ -2,11 +2,12 @@ import '../auth/repository.dart';
 import '../auth/state.dart';
 
 class Balance {
-  final String group, person;
+  final String group, person, groupId;
   final int amount;
   final bool? incoming;
   Balance(Data row, Map<String, String> groups, {bool pending = false})
-    : group = groups[row['groupId']]!,
+    : groupId = row['groupId'],
+      group = groups[row['groupId']]!,
       person = row['personName'] as String,
       amount = row['amountPaise'] as int,
       incoming = pending ? row['incoming'] as bool : null;

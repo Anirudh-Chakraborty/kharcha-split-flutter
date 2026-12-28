@@ -1,3 +1,7 @@
+import '../groups/view.dart';
+import '../groups/repository.dart';
+
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../brand.dart';
@@ -25,6 +29,48 @@ class DashboardShell extends StatefulWidget {
 }
 
 class _DashboardShellState extends State<DashboardShell> {
+  @override
+  void initState() {
+    super.initState();
+    invitations.setMethodCallHandler((call) async {
+      if (call.method == 'open' && mounted) {
+        openGroup(link: call.arguments as String);
+      }
+    });
+    initialInvite();
+  }
+
+  Future<void> initialInvite() async {
+    try {
+      final link = await invitations.invokeMethod<String>('initial');
+      if (mounted && link != null) openGroup(link: link);
+    } on MissingPluginException {
+      return;
+    }
+  }
+
+  @override
+  void dispose() {
+    invitations.setMethodCallHandler(null);
+    super.dispose();
+  }
+
+  void openGroup({String? id, bool join = false, String? link}) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => GroupView(
+          GroupRepository(widget.auth),
+          () {
+            if (mounted) reload();
+          },
+          id: id,
+          join: join || link != null,
+          link: link,
+        ),
+      ),
+    );
+  }
+
   TabPage tab = TabPage.home;
   late Future<Dashboard> future = DashboardRepository(widget.auth).load();
   String query = '';
@@ -230,6 +276,9 @@ class _DashboardShellState extends State<DashboardShell> {
               child: Icon(Icons.group, color: pine),
             ),
             title: Text(group.value),
+            subtitle: Text(
+              'Net ${rupees(data.debts.where((d) => d.groupId == group.key).fold<int>(0, (n, d) => n + d.amount))}',
+            ),
             trailing: page == TabPage.add
                 ? Icon(
                     selected == group.key
@@ -240,7 +289,7 @@ class _DashboardShellState extends State<DashboardShell> {
                 : null,
             onTap: page == TabPage.add
                 ? () => setState(() => selected = group.key)
-                : null,
+                : () => openGroup(id: group.key),
           ),
         ),
     ];
@@ -272,11 +321,7 @@ class _DashboardShellState extends State<DashboardShell> {
               ),
             ),
             Expanded(
-              child: Shortcut(
-                'New Group',
-                Icons.group_add,
-                () => go(TabPage.groups),
-              ),
+              child: Shortcut('New Group', Icons.group_add, () => openGroup()),
             ),
             Expanded(
               child: Shortcut(
@@ -319,14 +364,14 @@ class _DashboardShellState extends State<DashboardShell> {
               child: Shortcut(
                 'Create Group',
                 Icons.group_add,
-                () => deferred('Group creation'),
+                () => openGroup(),
               ),
             ),
             Expanded(
               child: Shortcut(
                 'Join via Code',
                 Icons.qr_code_scanner,
-                () => deferred('Joining'),
+                () => openGroup(join: true),
               ),
             ),
           ],
@@ -353,7 +398,7 @@ class _DashboardShellState extends State<DashboardShell> {
             'Selected ${data.groups[selected]}. Bill entry is not available yet.',
           ),
         TextButton(
-          onPressed: () => go(TabPage.groups),
+          onPressed: () => openGroup(),
           child: const Text('Create New Group'),
         ),
       ],

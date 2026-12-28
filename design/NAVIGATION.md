@@ -38,3 +38,11 @@ Splash restores a session or opens Welcome. Create account and Sign in open the 
 ## Phase 2
 
 Authentication or restoration opens Home. Tabs retain state. Add Bill requires current group selection. Balances and Settle Up expose group-specific obligations. New Group leads to Groups. Activity shows pending requests. Profile displays session information and sign-out confirmation. Creation, payment actions and history remain deferred. Retry, empty states and back to Home are implementation choices for review.
+
+## Phase 3 implementation choices for review
+
+Read-only Stitch MCP HTML from project 5957279063089892051, all six Groups rows in SCREEN_INVENTORY.md. No Figma prototype URL supplied. These are implementation decisions pending visual and transition review.
+
+- Overview node_2213348560850212346 retains paired summaries and shortcuts. Cards open node_9325677344112653647. Group net uses current dashboard data. The financial sections of this node and node_13944351280924879398 remain deferred.
+- Create and Join open node_15768302240246646646 with the chosen form first. Preview is inline. Creation shows overlay node_11879377518473370973 then details. The server issues codes after creation. Codes are longer than sample text. Clipboard and Android sharing are available in details and settings.
+- Members & Settings opens node_4009225988696317210. Back returns to details then the originating tab. Admin invitation actions and member exit have confirmation dialogs. Rename, removal and archival are outside scope. Loading, failures, link handling, and revoked states use existing controls pending review.

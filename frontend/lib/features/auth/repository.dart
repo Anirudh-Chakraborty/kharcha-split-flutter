@@ -35,6 +35,23 @@ class Api {
         .then(http.Response.fromStream)
         .timeout(const Duration(seconds: 12));
     if (r.statusCode >= 300) {
+      if (path.startsWith('../groups')) {
+        String? code;
+        try {
+          code = (jsonDecode(r.body) as Data)['code'] as String?;
+        } catch (_) {}
+        throw Failure(r.statusCode, switch (code) {
+          'ALREADY_MEMBER' => 'You are already a member.',
+          'OUTSTANDING' =>
+            'Clear every balance and pending settlement before leaving.',
+          'ADMIN_REQUIRED' => 'The group creator must remain admin.',
+          'FORBIDDEN' => 'You don’t have access to this action.',
+          'INVALID_INVITE' => 'This invitation is invalid or revoked.',
+          'INVALID_INPUT' => 'Check the group name or invitation code.',
+          'UNAUTHORIZED' => 'Please sign in again.',
+          _ => 'Group request failed. Try again.',
+        });
+      }
       throw Failure(r.statusCode, switch (r.statusCode) {
         401 =>
           path.startsWith('google')
@@ -63,10 +80,11 @@ class AuthRepository {
   static const key = 'kharcha.session';
 
   String? email;
-  Future<Data> authenticatedGet(String path) async {
+  Future<Data> authenticatedGet(String path) => authenticated(path);
+  Future<Data> authenticated(String path, {Data? body}) async {
     final raw = await storage.read(key: key);
     if (raw == null) throw const Failure(401, 'Session expired.');
-    return api.call(path, access: jsonDecode(raw)['access']);
+    return api.call(path, body: body, access: jsonDecode(raw)['access']);
   }
 
   Future<void>? _initialization;
