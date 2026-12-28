@@ -12,8 +12,8 @@ import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 
 @Service
 @Transactional
-class AuthService {
-    record Profile(UUID id, String fullName, String email) {
+public class AuthService {
+    public record Profile(UUID id, String fullName, String email) {
         Profile(AppUser user) { this(user.id, user.fullName, user.email); }
     }
     record Session(Profile user, String accessToken, String refreshToken) {}
@@ -114,7 +114,7 @@ class AuthService {
             encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue(), refresh);
     }
 
-    Profile me(Jwt jwt) {
+    public Profile me(Jwt jwt) {
         return users.findByIdAndSessionId(UUID.fromString(jwt.getSubject()),
             UUID.fromString(jwt.getClaimAsString("sid"))).map(Profile::new).orElseThrow(Invalid::new);
     }

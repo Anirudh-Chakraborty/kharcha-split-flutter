@@ -29,7 +29,7 @@ class AuthTests {
     final ObjectMapper json = new ObjectMapper();
 
     String request(String path, Object data, int expected) throws Exception {
-        var builder = HttpRequest.newBuilder(URI.create("http://localhost:"+port+"/api/auth/"+path));
+        var builder = HttpRequest.newBuilder(URI.create("http://localhost:"+port+(path.equals("dashboard") ? "/api/dashboard" : "/api/auth/"+path)));
         if (data instanceof String token) builder.header("Authorization","Bearer "+token);
         else if (data != null) builder.header("Content-Type","application/json")
             .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(data)));
@@ -157,5 +157,76 @@ class AuthTests {
     boolean rotate(String token) {
         try { auth.refresh(token); return true; }
         catch (AuthService.Invalid e) { return false; }
+    }
+
+    @Autowired org.springframework.jdbc.core.JdbcTemplate db;
+
+    @Test void dashboardAccess() throws Exception {
+        request("dashboard",null,401);
+        var session = verified();
+        var home = json.readTree(request("dashboard",session.accessToken(),200));
+        for (String key : List.of("owePaise","owedPaise","netPaise"))
+            assertEquals(0,home.get(key).asLong());
+        for (String key : List.of("groups","debts","pending"))
+            assertEquals(0,home.get(key).size());
+        auth.logout(session.refreshToken());
+        request("dashboard",session.accessToken(),401);
+    }
+
+    UUID member() {
+        UUID id = UUID.randomUUID();
+        db.update("insert into app_user(id,email,full_name,password_hash) values (?,?,'Member','test')",
+            id,id+"@example.org");
+        return id;
+    }
+
+    UUID group(UUID owner, UUID other) {
+        UUID id = UUID.randomUUID();
+        db.update("insert into ledger_group(id,name,creator_id) values (?,'Test',?)",id,owner);
+        db.update("insert into group_member(group_id,user_id) values (?,?),(?,?)",id,owner,id,other);
+        return id;
+    }
+
+    void bill(UUID group, UUID payer, UUID participant, long amount) {
+        UUID id = UUID.randomUUID();
+        db.update("""
+            insert into shared_bill(id,group_id,creator_id,payer_id,amount_paise,description,bill_date,split_method)
+            values (?,?,?,?,?,'Test',current_date,'EQUAL')
+            """,id,group,payer,payer,amount);
+        db.update("insert into bill_share(group_id,bill_id,user_id,amount_paise) values (?,?,?,?)",
+            group,id,participant,amount);
+    }
+
+    @Test void dashboardSeparatesPairsAndGroups() throws Exception {
+        var session = verified();
+        UUID me = session.user().id();
+        tx.executeWithoutResult(t -> {
+            UUID other = member(), third = member();
+            UUID first = group(me,other), second = group(other,me);
+            bill(first,me,other,3000000001L);
+            bill(first,other,me,51);
+            bill(second,other,me,1200);
+            bill(group(other,third),other,third,99999);
+            db.update("""
+                insert into settlement_request(id,group_id,payer_id,receiver_id,amount_paise,status,resolved_at)
+                values (gen_random_uuid(),?,?,?,25,'CONFIRMED',now()),
+                       (gen_random_uuid(),?,?,?,35,'PENDING',null)
+                """,first,other,me,first,other,me);
+        });
+        var home = json.readTree(request("dashboard",session.accessToken(),200));
+        assertEquals(2,home.get("groups").size());
+        assertEquals(2,home.get("debts").size());
+        assertEquals(2999999925L,home.get("owedPaise").asLong());
+        assertEquals(1200,home.get("owePaise").asLong());
+        assertEquals(2999998725L,home.get("netPaise").asLong());
+        assertEquals(1,home.get("pending").size());
+        assertTrue(home.get("pending").get(0).get("incoming").asBoolean());
+    }
+
+    @Test void nonmemberShareRollsBackBill() {
+        UUID me = verified().user().id();
+        assertThrows(org.springframework.dao.DataIntegrityViolationException.class, () ->
+            tx.executeWithoutResult(t -> bill(group(me,member()),me,member(),1)));
+        assertEquals(0,db.queryForObject("select count(*) from shared_bill where creator_id=?",Integer.class,me));
     }
 }

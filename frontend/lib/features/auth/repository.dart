@@ -62,6 +62,13 @@ class AuthRepository {
   AuthRepository(this.api, this.storage);
   static const key = 'kharcha.session';
 
+  String? email;
+  Future<Data> authenticatedGet(String path) async {
+    final raw = await storage.read(key: key);
+    if (raw == null) throw const Failure(401, 'Session expired.');
+    return api.call(path, access: jsonDecode(raw)['access']);
+  }
+
   Future<void>? _initialization;
 
   Future<String> google(String? password) async {
@@ -84,6 +91,7 @@ class AuthRepository {
 
   Future<String> authenticate(String action, Data fields) async {
     final data = await api.call(action, body: fields);
+    email = data['user']['email'] as String?;
     final name = data['user']['fullName'] as String;
     await storage.write(
       key: key,
@@ -100,8 +108,9 @@ class AuthRepository {
     if (raw == null) return null;
     final session = jsonDecode(raw);
     try {
-      return (await api.call('me', access: session['access']))['fullName']
-          as String;
+      final user = await api.call('me', access: session['access']);
+      email = user['email'] as String?;
+      return user['fullName'] as String;
     } on Failure catch (e) {
       if (e.status != 401) rethrow;
       try {
@@ -117,6 +126,7 @@ class AuthRepository {
   }
 
   Future<bool> logout() async {
+    email = null;
     final raw = await storage.read(key: key);
     await storage.delete(key: key);
     if (raw == null) return true;

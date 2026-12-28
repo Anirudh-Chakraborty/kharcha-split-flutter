@@ -4,7 +4,8 @@
 | --- | --- |
 | Flutter baseline | The original baseline was a counter demo. Developer reports successful analysis, widget tests and Android emulator verification. |
 | Development guidance | Root instructions, eight repository skills and design and engineering references accompany this phase. |
-| Design approval pending | Developer chooses source screens and confirms routes, states and visual details. |
-| Product and contract decisions pending | Agree on membership rights, split modes, currencies, API representations and persistence design. |
-| Phase 1.1 authentication implemented | Review Spring Boot authentication, Flutter integration and Flyway V1–V2. Verify live Google sign-in, release signing and SMTP before deployment. Verify secured expense and settlement transactions against PostgreSQL. |
-| Client integration planned | Implement approved feature slices, exercise error and retry paths and verify end-to-end financial invariants. |
+| Phase 1 and 1.1 | Email and Google authentication, session rotation and Flyway V1–V2. |
+| Phase 2 | Light mobile shell, read-only debt summary and V3 foundations. No transaction entry yet. |
+| Later V1 | Groups and invites, shared bills and revisions, settlements, UPI handoff, profiles, history, notifications, offline bill queue, Android widget and launch website. |
+| Release gates | Exercise two real accounts, rounding, authorization, concurrent and duplicate writes, edits, exit, offline replay and UPI fallback. Verify signing, SMTP and deployment. |
+| V2 | Account deletion deferred. Other exclusions in BUSINESS_RULES.md require separate approval. |

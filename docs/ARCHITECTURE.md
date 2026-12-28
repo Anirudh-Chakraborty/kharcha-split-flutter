@@ -2,7 +2,7 @@
 
 ## Current runtime
 
-The Flutter authentication feature talks to a Spring Boot API backed by PostgreSQL. The authenticated shell currently supports sign-out.
+The Flutter authentication feature talks to a Spring Boot API backed by PostgreSQL. The authenticated shell opens Home and shares a dashboard snapshot across tabs. Profile owns sign-out. The dashboard validates the active session and reads memberships, shares and settlements in one repeatable-read transaction. Flutter renders server totals and separates obligations by group.
 
 
 ## Planned expense write path

@@ -1,5 +1,9 @@
 # Stitch screen inventory
 
+## Phase 2 selection
+
+The owner selected Home Dashboard, Groups Overview, Select Group for Add Bill, Activity Overview and Profile Overview from the IDs below. Stitch HTML shows a branded header with net and avatar, paired summaries, quick actions, white list cards, searchable picker, confirmations and account card. Use the bundled logo, pine #123D34, mint #E8F3EC and canvas #F5F6F5. Manrope and Inter are unbundled. Platform fallback pending visual review. Preserve personal and analytics entries only as historical evidence. Omit the personal option in Select Group and all sample data.
+
 ## Approved project [5957279063089892051](https://stitch.google.com/projects/5957279063089892051)
 
 Read through Stitch MCP on 2026-12-28. Modules follow the first segment of each exact Stitch title. Sizes are reported canvas dimensions. The five dialogs have no device type in the listing. See [navigation evidence](NAVIGATION.md) for flow status.

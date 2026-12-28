@@ -1,8 +1,8 @@
 # PostgreSQL planning
 
-The financial schema remains open. Membership, expenses, participant shares and settlements are candidate persistence concerns. Decide ownership, keys, currency scale, retention and edit history before defining tables.
+V3 adds ledger_group and group_member (creator must belong), group_invitation with revocation, shared_bill and bill_share, bill_revision, settlement_request, notification, device_token and idempotency_record. All money is BIGINT INR paise. Composite membership references constrain parties to their groups. Preserve historical memberships. Future writes lock affected groups, validate share totals and reservations, append history and deduplicate by actor and key atomically.
 
-Use consistent snake_case identifiers, explicit foreign keys and reviewed versioned migrations. Choose bounded integer minor units or exact NUMERIC with documented precision. Use uniqueness for duplicate participation and replay identity. Select indexes from access patterns and confirm plans with representative data.
+Use consistent snake_case identifiers, explicit foreign keys and reviewed versioned migrations. Use uniqueness for duplicate participation and replay identity. Select indexes from access patterns and confirm plans with representative data.
 
 Enforce aggregate conservation in the service transaction with locking or optimistic conflict detection covering all competing writes. A row-level check alone cannot validate a sum across shares. Verify rollback, concurrent settlement attempts, migration of existing data and consistency after retry.
 

@@ -1,19 +1,6 @@
 # Kharcha
 
-Kharcha is a cross-platform expense tracking, expense sharing, and settlement application.
-
-## Planned Features
-
-- User authentication
-- Personal expense tracking
-- Group expense management
-- Equal, unequal, and percentage-based expense splitting
-- Balance calculation
-- Debt simplification
-- Expense settlements
-- Transaction history
-- Expense analytics
-- User profiles
+Kharcha is an Android-first shared-expense ledger and settlement tracker for groups. See the [V1 specification](docs/PRODUCT_SPECIFICATION.docx), [final rules](docs/BUSINESS_RULES.md) and [roadmap](docs/ROADMAP.md).
 
 ## Technology Stack
 
@@ -69,19 +56,7 @@ Start PostgreSQL and follow [authentication setup](docs/ARCHITECTURE.md) before 
 
 ## Development Status
 
-The project is currently under active development.
-
-- [x] Flutter environment setup
-- [x] GitHub repository setup
-- [x] Monorepo restructuring
-- [x] Android build verification
-- [ ] AI-assisted development workflow
-- [ ] UI/UX design integration
-- [ ] Flutter frontend foundation
-- [x] Spring Boot backend foundation
-- [ ] PostgreSQL database design
-- [ ] Core feature implementation
-- [ ] Testing and deployment
+Phase 2 adds a read-only debt dashboard to email and Google authentication. See [setup](docs/ARCHITECTURE.md) for PostgreSQL, emulator and Google configuration.
 
 ## Developer
 

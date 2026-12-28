@@ -1,18 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../brand.dart';
+import '../dashboard/shell.dart';
 import 'state.dart';
 
-const pine = Color(0xff123d34);
 const motto = 'Record once. Calculate automatically. Settle transparently.';
-Widget logo(double size) => ClipRRect(
-  borderRadius: BorderRadius.circular(size / 5),
-  child: Image.asset(
-    'assets/logo.png',
-    width: size,
-    height: size,
-    excludeFromSemantics: true,
-  ),
-);
 
 class AuthView extends StatefulWidget {
   final AuthState state;
@@ -50,6 +42,7 @@ class _AuthViewState extends State<AuthView> with WidgetsBindingObserver {
     listenable: auth,
     builder: (context, _) {
       final page = auth.screen;
+      if (page == Screen.account) return DashboardShell(auth);
       final form = ![
         Screen.welcome,
         Screen.splash,
@@ -83,10 +76,6 @@ class _AuthViewState extends State<AuthView> with WidgetsBindingObserver {
         Screen.reset => (
           'Reset your password',
           'If the account exists, check your email for a code valid for 15 minutes.',
-        ),
-        Screen.account => (
-          'Hello, ${auth.name}',
-          'You’re signed in to Kharcha.',
         ),
         _ => ('Kharcha', 'Hisab Kitab'),
       };
@@ -215,7 +204,7 @@ class _AuthViewState extends State<AuthView> with WidgetsBindingObserver {
                                 (
                                   Icons.verified,
                                   'Settle transparently',
-                                  'Both payer and receiver confirm every settlement before it clears.',
+                                  'The payer reports payment. Only the receiver can confirm it.',
                                 ),
                               ])
                                 ListTile(
@@ -240,17 +229,6 @@ class _AuthViewState extends State<AuthView> with WidgetsBindingObserver {
                               ),
                             ],
                             if (form) Credentials(auth),
-                            if (page == Screen.account) ...[
-                              action(
-                                'Sign out',
-                                auth.busy ? null : () => auth.submit(),
-                              ),
-                              if (auth.message != null)
-                                TextButton(
-                                  onPressed: () => auth.submit({'check': true}),
-                                  child: const Text('Retry'),
-                                ),
-                            ],
                           ],
                         ),
                       ),

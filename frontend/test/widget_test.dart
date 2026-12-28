@@ -115,7 +115,9 @@ void main() {
     expect(find.text('Continue with Google'), findsOneWidget);
     await auth.submit({'email': values[1], 'password': values[2]});
     await tester.pumpAndSettle();
-    expect(find.text('Hello, Sam'), findsOneWidget);
+    await tap('Profile');
+    expect(find.text('Sam'), findsOneWidget);
+    await tap('Sign out');
     await tap('Sign out');
     expect(find.text('Create account'), findsOneWidget);
   });

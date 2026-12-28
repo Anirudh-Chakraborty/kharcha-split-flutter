@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 
+import 'brand.dart';
 import 'features/auth/repository.dart';
 import 'features/auth/state.dart';
 import 'features/auth/view.dart';

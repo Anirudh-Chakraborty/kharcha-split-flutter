@@ -2,6 +2,8 @@
 
 Run Git commands at the monorepo root and Flutter commands in `frontend/`. The Flutter client uses the Spring Boot authentication API in `backend/`. Consult [architecture](docs/ARCHITECTURE.md) for planned boundaries and [roadmap](docs/ROADMAP.md) for implementation status.
 
+Use docs/PRODUCT_SPECIFICATION.docx and the final owner decisions in docs/BUSINESS_RULES.md. V1 is exclusively a light-mode Android group ledger. Use integer INR paise throughout. Deferred designs do not authorize features.
+
 ## Feature work
 
 - Organize Flutter code by feature. Keep rendering, state transitions and data access distinct. Extract shared controls when screens reuse behavior. Present amounts using currency-aware formatting and expose accessible labels for controls and amounts.

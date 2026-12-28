@@ -1,0 +1,68 @@
+import '../auth/repository.dart';
+import '../auth/state.dart';
+
+class Balance {
+  final String group, person;
+  final int amount;
+  final bool? incoming;
+  Balance(Data row, Map<String, String> groups, {bool pending = false})
+    : group = groups[row['groupId']]!,
+      person = row['personName'] as String,
+      amount = row['amountPaise'] as int,
+      incoming = pending ? row['incoming'] as bool : null;
+}
+
+class Dashboard {
+  final int owe, owed, net;
+  final Map<String, String> groups;
+  late final List<Balance> debts, pending;
+
+  Dashboard(Data json)
+    : owe = json['owePaise'] as int,
+      owed = json['owedPaise'] as int,
+      net = json['netPaise'] as int,
+      groups = {
+        for (final g in json['groups'] as List)
+          g['groupId'] as String: g['groupName'] as String,
+      } {
+    debts = [for (final row in json['debts'] as List) Balance(row, groups)];
+    pending = [
+      for (final row in json['pending'] as List)
+        Balance(row, groups, pending: true),
+    ];
+  }
+}
+
+class DashboardRepository {
+  final AuthState auth;
+  DashboardRepository(this.auth);
+
+  Future<Dashboard> load() async {
+    Future<Dashboard> fetch() async =>
+        Dashboard(await auth.repo.authenticatedGet('../dashboard'));
+    try {
+      return await fetch();
+    } on Failure catch (e) {
+      if (e.status != 401 || auth.busy || auth.screen != Screen.account) {
+        rethrow;
+      }
+      await auth.submit({'check': true});
+      if (auth.screen != Screen.account || auth.message != null) rethrow;
+      return fetch();
+    }
+  }
+}
+
+String rupees(int paise) {
+  final digits = paise.abs().toString().padLeft(3, '0');
+  final whole = digits.substring(0, digits.length - 2);
+  final cents = digits.substring(digits.length - 2);
+  final out = StringBuffer(paise < 0 ? '−₹' : '₹');
+  for (var i = 0; i < whole.length; i++) {
+    final remaining = whole.length - i;
+    if (i > 0 && remaining >= 3 && remaining.isOdd) out.write(',');
+    out.write(whole[i]);
+  }
+  if (cents != '00') out.write('.$cents');
+  return out.toString();
+}

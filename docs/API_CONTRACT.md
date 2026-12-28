@@ -1,6 +1,6 @@
 # REST contract status
 
-Financial endpoints are pending. Candidate operations include viewing a group's expenses, submitting a split and recording repayment. Paths, methods per operation, payloads and versioning await agreement.
+Financial writes are deferred. Candidate operations include viewing a group's expenses, submitting a split and recording repayment. Paths, methods per operation, payloads and versioning await agreement.
 
 For each operation, review resource scope, method semantics, authenticated actor, authorization rule, exact currency representation, validation, success response and error cases with the Flutter consumer. Specify pagination and deterministic ordering for collections. Agree on concurrency preconditions for edits and retry identity for payments.
 
@@ -25,3 +25,13 @@ The following JSON contract is implemented by Flutter and Spring Boot and awaits
 | POST /reset-password | token, password | 204 or 400 INVALID_RESET |
 
 Errors carry code and fields (field names mapped to validation messages). Other codes include INVALID_INPUT (400), UNAUTHORIZED (401), RATE_LIMIT (429) and INTERNAL (500). No reset code is returned. A new login or refresh replaces the account’s only session. Concurrent refresh has one winner. A lost rotation response may require signing in again.
+
+## Phase 2 dashboard
+
+GET /api/dashboard with Bearer access token and no caller ID. Validate JWT and active session (401 UNAUTHORIZED). Return 200 JSON with integer INR owePaise, owedPaise and netPaise (owed minus owe), plus these complete arrays for the current member. New accounts receive three zeros and empty arrays.
+
+- groups contains groupId and groupName in name then ID order.
+- debts contains groupId, personId, personName and signed amountPaise (positive receivable), ordered by group and person IDs. Resolve group names via groups. Exclude zero pairs.
+- pending contains id, groupId, personId, personName, amountPaise and incoming (true when awaiting your confirmation), newest first then ID. These records also drive reminders.
+
+No pagination for this snapshot. No writes. Unexpected failures return 500 INTERNAL. Retry once after session refresh on 401 and never substitute zeros for errors.
