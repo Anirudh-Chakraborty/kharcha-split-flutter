@@ -2,7 +2,18 @@ import 'package:flutter/widgets.dart';
 
 import 'repository.dart';
 
-enum Screen { splash, welcome, login, register, forgot, reset, account }
+enum Screen {
+  splash,
+  welcome,
+  login,
+  register,
+  verify,
+  resend,
+  link,
+  forgot,
+  reset,
+  account,
+}
 
 class AuthState extends ChangeNotifier {
   final AuthRepository repo;
@@ -19,6 +30,9 @@ class AuthState extends ChangeNotifier {
 
   void back() => go(switch (screen) {
     Screen.reset => Screen.forgot,
+    Screen.verify ||
+    Screen.link ||
+    Screen.resend ||
     Screen.forgot => Screen.login,
     _ => Screen.welcome,
   });
@@ -28,15 +42,32 @@ class AuthState extends ChangeNotifier {
     message = null;
     notifyListeners();
     try {
+      if (fields['google'] == true || screen == Screen.link) {
+        name = await repo.google(fields['password']);
+        screen = Screen.account;
+        return;
+      }
       switch (screen) {
         case Screen.splash:
         case Screen.account when fields['check'] == true:
           name = await repo.restore();
           screen = name == null ? Screen.welcome : Screen.account;
         case Screen.login:
-        case Screen.register:
           name = await repo.authenticate(screen.name, fields);
           screen = Screen.account;
+        case Screen.register:
+        case Screen.resend:
+          await repo.recover(
+            screen == Screen.register ? 'register' : 'resend-verification',
+            fields,
+          );
+          screen = Screen.verify;
+        case Screen.verify:
+          await repo.recover('verify-email', fields);
+          screen = Screen.login;
+          message = 'Email verified. Sign in to continue.';
+        case Screen.link:
+          break;
         case Screen.forgot:
           await repo.recover('forgot-password', fields);
           screen = Screen.reset;
@@ -61,6 +92,7 @@ class AuthState extends ChangeNotifier {
         name = null;
         screen = Screen.login;
       }
+      if (e.status == 409 && fields['google'] == true) screen = Screen.link;
       message = e.message;
     } catch (_) {
       message = 'Unable to connect or access secure storage. Try again.';

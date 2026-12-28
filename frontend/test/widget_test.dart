@@ -58,12 +58,12 @@ void main() {
     await auth.submit();
     expect(auth.name, 'Sam');
   });
-  test('duplicate registration, login failure and retry', () async {
-    int status = 409;
+  test('verification pending, login failure and retry', () async {
+    int status = 202;
     final auth = state((r) async => http.Response(session, status));
     auth.go(Screen.register);
     await auth.submit();
-    expect(auth.message, contains('registered'));
+    expect(auth.screen, Screen.verify);
     auth.go(Screen.login);
     status = 401;
     await auth.submit();
@@ -104,6 +104,17 @@ void main() {
       await tester.enterText(find.byType(TextFormField).at(i), values[i]);
     }
     await tap('Create Account');
+    expect(auth.screen, Screen.verify);
+    await tap('Resend verification code');
+    await auth.submit({'email': values[1]});
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).first, 'code');
+    await tester.enterText(find.byType(TextFormField).last, values[2]);
+    await tap('Verify email');
+    expect(auth.screen, Screen.login);
+    expect(find.text('Continue with Google'), findsOneWidget);
+    await auth.submit({'email': values[1], 'password': values[2]});
+    await tester.pumpAndSettle();
     expect(find.text('Hello, Sam'), findsOneWidget);
     await tap('Sign out');
     expect(find.text('Create account'), findsOneWidget);

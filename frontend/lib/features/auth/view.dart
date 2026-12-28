@@ -64,6 +64,18 @@ class _AuthViewState extends State<AuthView> with WidgetsBindingObserver {
           'Create your account',
           'Set up your Kharcha profile to start splitting bills with friends and roommates.',
         ),
+        Screen.verify => (
+          'Verify your email',
+          'If eligible, check your inbox for a 15-minute code. Enter it with your registration password.',
+        ),
+        Screen.resend => (
+          'Request a code',
+          'Enter the email you registered with.',
+        ),
+        Screen.link => (
+          'Link Google',
+          'Enter your Kharcha password and select the same Google account again to confirm.',
+        ),
         Screen.forgot => (
           'Reset your password',
           'Enter your registered email to receive a recovery code.',
@@ -279,7 +291,7 @@ class _CredentialsState extends State<Credentials> {
   Widget field(String key, String label, {bool secret = false}) =>
       TextFormField(
         enabled: !widget.auth.busy,
-        obscureText: secret && hidden,
+        obscureText: secret && (hidden || key == 'token'),
         autocorrect: false,
         enableSuggestions: !secret,
         keyboardType: key == 'email'
@@ -330,6 +342,8 @@ class _CredentialsState extends State<Credentials> {
     final page = auth.screen;
     final login = page == Screen.login,
         register = page == Screen.register,
+        verify = page == Screen.verify,
+        link = page == Screen.link,
         reset = page == Screen.reset;
     return Form(
       key: form,
@@ -337,6 +351,11 @@ class _CredentialsState extends State<Credentials> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 16,
         children: [
+          if (login || register)
+            OutlinedButton(
+              onPressed: auth.busy ? null : () => auth.submit({'google': true}),
+              child: const Text('Continue with Google'),
+            ),
           if (login)
             SegmentedButton<Screen>(
               segments: const [
@@ -346,26 +365,30 @@ class _CredentialsState extends State<Credentials> {
               selected: {page},
               onSelectionChanged: (v) => auth.go(v.first),
             ),
-          Text(
-            register
-                ? 'Account Details'
-                : login
-                ? 'Account Sign In'
-                : reset
-                ? 'Step 2 · New Password'
-                : 'Step 1 · Verify Identity',
-            style: const TextStyle(
-              fontSize: 19,
-              fontWeight: FontWeight.bold,
-              color: pine,
+          if (!verify && !link && page != Screen.resend)
+            Text(
+              register
+                  ? 'Account Details'
+                  : login
+                  ? 'Account Sign In'
+                  : reset
+                  ? 'Step 2 · New Password'
+                  : 'Step 1 · Verify Identity',
+              style: const TextStyle(
+                fontSize: 19,
+                fontWeight: FontWeight.bold,
+                color: pine,
+              ),
             ),
-          ),
           if (register) field('fullName', 'Full Name'),
-          if (!reset)
-            field('email', 'Email')
-          else
-            field('token', 'Recovery code'),
-          if (login || register || reset)
+          if (!reset && !verify && !link) field('email', 'Email'),
+          if (reset || verify)
+            field(
+              'token',
+              verify ? 'Verification code' : 'Recovery code',
+              secret: true,
+            ),
+          if (login || register || reset || verify || link)
             field(
               'password',
               reset ? 'New Password' : 'Password',
@@ -379,7 +402,11 @@ class _CredentialsState extends State<Credentials> {
               child: const Text('Forgot password?'),
             ),
           action(
-            login
+            verify
+                ? 'Verify email'
+                : link
+                ? 'Link Google account'
+                : login
                 ? 'Sign in'
                 : register
                 ? 'Create Account'
@@ -394,6 +421,21 @@ class _CredentialsState extends State<Credentials> {
                     }
                   },
           ),
+          if (login || link)
+            TextButton(
+              onPressed: () => auth.go(Screen.verify),
+              child: const Text('Verify your email'),
+            ),
+          if (verify)
+            TextButton(
+              onPressed: () => auth.go(Screen.resend),
+              child: const Text('Resend verification code'),
+            ),
+          if (verify || link)
+            TextButton(
+              onPressed: () => auth.go(Screen.forgot),
+              child: const Text('Forgot password?'),
+            ),
           if (register)
             TextButton(
               onPressed: () => auth.go(Screen.login),

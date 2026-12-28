@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' as http;
 
 typedef Data = Map<String, dynamic>;
@@ -35,11 +36,15 @@ class Api {
         .timeout(const Duration(seconds: 12));
     if (r.statusCode >= 300) {
       throw Failure(r.statusCode, switch (r.statusCode) {
-        401 => 'Email or password is incorrect.',
-        409 => 'Email already registered. Sign in instead.',
+        401 =>
+          path.startsWith('google')
+              ? 'Google sign-in failed. Check your account and credentials.'
+              : 'Email or password is incorrect or verification is pending.',
+        409 =>
+          'Verify your email first, then link with your existing password.',
         429 => 'Too many attempts. Try again in a minute.',
         400 =>
-          path == 'reset-password'
+          path == 'reset-password' || path == 'verify-email'
               ? 'Invalid or expired code. Request another.'
               : 'Check your details and try again.',
         _ => 'Service unavailable. Try again.',
@@ -56,6 +61,26 @@ class AuthRepository {
   final FlutterSecureStorage storage;
   AuthRepository(this.api, this.storage);
   static const key = 'kharcha.session';
+
+  Future<void>? _initialization;
+
+  Future<String> google(String? password) async {
+    const id = String.fromEnvironment('GOOGLE_WEB_CLIENT_ID');
+    if (id.isEmpty) throw const Failure(0, 'Google sign-in is not configured.');
+    final google = GoogleSignIn.instance;
+    String? token;
+    try {
+      await (_initialization ??= google.initialize(serverClientId: id));
+      token = (await google.authenticate()).authentication.idToken;
+    } catch (_) {
+      throw const Failure(0, 'Google sign-in cancelled or unavailable.');
+    }
+    if (token == null) throw const Failure(0, 'Google sign-in failed.');
+    return authenticate(password == null ? 'google' : 'google/link', {
+      'idToken': token,
+      'password': ?password,
+    });
+  }
 
   Future<String> authenticate(String action, Data fields) async {
     final data = await api.call(action, body: fields);

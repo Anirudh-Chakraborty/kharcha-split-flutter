@@ -33,7 +33,19 @@ class Security {
     }
 
     @Bean PasswordEncoder passwords() {
-        return Pbkdf2PasswordEncoder.defaultsForSpringSecurity_v5_8();
+        var legacy = Pbkdf2PasswordEncoder.defaultsForSpringSecurity_v5_8();
+        var bcrypt = new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder(12);
+        // Fixed length input preserves passwords longer than 72 bytes.
+        return new PasswordEncoder() {
+            public String encode(CharSequence raw) {
+                return "{bcrypt-sha256}" + bcrypt.encode(AuthService.digest(raw.toString()));
+            }
+            public boolean matches(CharSequence raw, String hash) {
+                return hash.startsWith("{bcrypt-sha256}")
+                    ? bcrypt.matches(AuthService.digest(raw.toString()), hash.substring(15))
+                    : legacy.matches(raw, hash);
+            }
+        };
     }
 
     @Bean SecurityFilterChain chain(HttpSecurity http) throws Exception {
@@ -41,7 +53,8 @@ class Security {
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(a -> a.requestMatchers("/api/auth/me").authenticated()
                 .requestMatchers("/api/auth/register", "/api/auth/login", "/api/auth/refresh",
-                    "/api/auth/logout", "/api/auth/forgot-password", "/api/auth/reset-password")
+                    "/api/auth/google", "/api/auth/google/link", "/api/auth/verify-email",
+                    "/api/auth/resend-verification", "/api/auth/logout", "/api/auth/forgot-password", "/api/auth/reset-password")
                 .permitAll().anyRequest().denyAll())
             .oauth2ResourceServer(o -> o.jwt(j -> {}).authenticationEntryPoint((req,res,e) -> {
                 res.setStatus(401);

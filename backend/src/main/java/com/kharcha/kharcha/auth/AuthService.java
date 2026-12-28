@@ -49,17 +49,56 @@ class AuthService {
         }
     }
 
-    Session register(String email, String name, String password) {
-        if (users.insert(UUID.randomUUID(), email, name.strip(), passwords.encode(password)) == 0)
-            throw new Duplicate();
-        return issue(users.findByEmail(email).orElseThrow());
+    void register(String email, String name, String password) {
+        users.insert(UUID.randomUUID(), email, name.strip(), passwords.encode(password));
     }
 
     Session login(String email, String password) {
         var user = users.findByEmail(email);
         if (!passwords.matches(password, user.map(u -> u.passwordHash).orElse(dummy)))
             throw new Invalid();
-        return issue(user.orElseThrow(Invalid::new));
+        var account = user.filter(u -> u.emailVerified).orElseThrow(Invalid::new);
+        if (!account.passwordHash.startsWith("{")) account.passwordHash = passwords.encode(password);
+        return issue(account);
+    }
+
+    Session google(GoogleIdentity identity, String linkPassword) {
+        var existing = users.findByGoogleSubject(identity.subject());
+        if (existing.isPresent()) {
+            if (linkPassword != null) throw new Invalid();
+            return issue(existing.get());
+        }
+        if (linkPassword == null) {
+            users.insertGoogle(UUID.randomUUID(), identity.email(), identity.name(), identity.subject());
+            return issue(users.findByGoogleSubject(identity.subject()).orElseThrow(Duplicate::new));
+        }
+        var user = users.findByEmail(identity.email()).filter(u -> u.emailVerified &&
+            u.googleSubject == null && u.passwordHash != null &&
+            passwords.matches(linkPassword, u.passwordHash)).orElseThrow(Invalid::new);
+        user.googleSubject = identity.subject();
+        return issue(user);
+    }
+
+    Optional<String> verification(String email) {
+        return users.findByEmail(email).filter(u -> !u.emailVerified).map(user -> {
+            String code = token();
+            user.verificationHash = digest(code);
+            user.verificationUntil = Instant.now().plusSeconds(900);
+            return code;
+        });
+    }
+
+    void verify(String code, String password) {
+        var user = users.findByVerificationHash(digest(code))
+            .filter(u -> u.verificationUntil.isAfter(Instant.now()) &&
+                passwords.matches(password, u.passwordHash)).orElseThrow(BadReset::new);
+        markVerified(user);
+    }
+
+    private void markVerified(AppUser user) {
+        user.emailVerified = true;
+        user.verificationHash = null;
+        user.verificationUntil = null;
     }
 
     private Session issue(AppUser user) {
@@ -90,7 +129,7 @@ class AuthService {
     }
 
     Optional<String> recovery(String email) {
-        return users.findByEmail(email).map(user -> {
+        return users.findByEmail(email).filter(u -> u.passwordHash != null).map(user -> {
             String code = token();
             user.resetHash = digest(code);
             user.resetUntil = Instant.now().plusSeconds(900);
@@ -101,6 +140,7 @@ class AuthService {
     void reset(String token, String password) {
         var user = users.findByResetHash(digest(token))
             .filter(u -> u.resetUntil.isAfter(Instant.now())).orElseThrow(BadReset::new);
+        markVerified(user);
         user.passwordHash = passwords.encode(password);
         user.resetHash = null;
         user.resetUntil = null;

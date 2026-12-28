@@ -6,14 +6,18 @@ For each operation, review resource scope, method semantics, authenticated actor
 
 Distinguish authentication failure, denied access, invalid input and stale writes. Agree on machine-readable errors and field-level feedback without exposing private resource details. Verify the agreed examples against controller tests and client decoding before marking a contract implemented.
 
-## Phase 1 authentication
+## Phase 1.1 authentication
 
 The following JSON contract is implemented by Flutter and Spring Boot and awaits review. All paths use /api/auth. Send trimmed email addresses. The server lowercases email (maximum 254 characters). New passwords require 12–128 characters. Session responses contain user (id UUID, fullName, email), accessToken and refreshToken.
 
 | Method and path | Input | Result |
 |---|---|---|
-| POST /register | fullName (1–100), email, password | 201 session or 409 EMAIL_TAKEN |
-| POST /login | email, password | 200 session or 401 |
+| POST /register | fullName (1–100), email, password | 202 empty, including duplicates |
+| POST /verify-email | token, password | 204 or 400 INVALID_RESET for invalid, expired or used proof |
+| POST /resend-verification | email | 202 empty regardless of eligibility |
+| POST /google | idToken | 200 session, 401 or 409 LINK_REQUIRED for a verified Google identity with an existing email |
+| POST /google/link | idToken, password | 200 session or 401 |
+| POST /login | email, password | 200 session or 401 including unverified accounts |
 | GET /me | Authorization Bearer accessToken | 200 user or 401 |
 | POST /refresh | refreshToken | 200 replacement session or 401 |
 | POST /logout | refreshToken | 204 even if already revoked |

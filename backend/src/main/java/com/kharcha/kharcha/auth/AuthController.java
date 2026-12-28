@@ -30,11 +30,16 @@ class AuthController {
         @NotBlank @Size(min=12,max=128) String password) {}
 
     private final AuthService auth;
+    record Google(@NotBlank @Size(max=8192) String idToken) {}
+    record Link(@NotBlank @Size(max=8192) String idToken, @NotBlank @Size(max=128) String password) {}
+
+    private final GoogleVerifier google;
     private final RecoveryMail mail;
     private final Map<String,Integer> attempts = new HashMap<>();
     private long minute;
 
-    AuthController(AuthService auth, RecoveryMail mail) {
+    AuthController(AuthService auth, RecoveryMail mail, GoogleVerifier google) {
+        this.google = google;
         this.auth = auth;
         this.mail = mail;
     }
@@ -49,15 +54,37 @@ class AuthController {
             minute = now;
         }
         String path = request.getServletPath();
-        int limit = path.endsWith("forgot-password") ? 4 : path.endsWith("/me") ? 120 : 15;
+        int limit = (path.endsWith("forgot-password") || path.endsWith("resend-verification")) ? 4 : path.endsWith("/me") ? 120 : 15;
         if (attempts.size() >= 50000 ||
             attempts.merge(request.getRemoteAddr() + path, 1, Integer::sum) > limit)
             throw new Limited();
     }
 
-    @PostMapping("/register") @ResponseStatus(HttpStatus.CREATED)
-    Session register(@Valid @RequestBody Registration body) {
-        return auth.register(body.email.toLowerCase(Locale.ROOT), body.fullName, body.password);
+    @PostMapping("/register") @ResponseStatus(HttpStatus.ACCEPTED)
+    void register(@Valid @RequestBody Registration body) {
+        String email = body.email.toLowerCase(Locale.ROOT);
+        auth.register(email, body.fullName, body.password);
+        mail.send(email, true);
+    }
+
+    @PostMapping("/google")
+    Session google(@Valid @RequestBody Google body) {
+        return auth.google(google.verify(body.idToken), null);
+    }
+
+    @PostMapping("/google/link")
+    Session link(@Valid @RequestBody Link body) {
+        return auth.google(google.verify(body.idToken), body.password);
+    }
+
+    @PostMapping("/verify-email") @ResponseStatus(HttpStatus.NO_CONTENT)
+    void verify(@Valid @RequestBody Reset body) {
+        auth.verify(body.token, body.password);
+    }
+
+    @PostMapping("/resend-verification") @ResponseStatus(HttpStatus.ACCEPTED)
+    void resend(@Valid @RequestBody Forgot body) {
+        mail.send(body.email.toLowerCase(Locale.ROOT), true);
     }
 
     @PostMapping("/login")
@@ -75,7 +102,7 @@ class AuthController {
     void logout(@Valid @RequestBody Refresh body) { auth.logout(body.refreshToken); }
 
     @PostMapping("/forgot-password") @ResponseStatus(HttpStatus.ACCEPTED)
-    void forgot(@Valid @RequestBody Forgot body) { mail.send(body.email.toLowerCase(Locale.ROOT)); }
+    void forgot(@Valid @RequestBody Forgot body) { mail.send(body.email.toLowerCase(Locale.ROOT), false); }
 
     @PostMapping("/reset-password") @ResponseStatus(HttpStatus.NO_CONTENT)
     void reset(@Valid @RequestBody Reset body) { auth.reset(body.token, body.password); }
@@ -93,17 +120,22 @@ class RecoveryMail {
         this.from = from;
     }
 
+    @Value("${VERIFY_URL:}") String verifyUrl;
+    @Value("${RESET_URL:}") String resetUrl;
+
     @Async
-    public void send(String email) {
+    public void send(String email, boolean verify) {
         try {
             var smtp = sender.getIfAvailable();
             if (smtp == null || from.isBlank()) return;
-            auth.recovery(email).ifPresent(code -> {
+            (verify ? auth.verification(email) : auth.recovery(email)).ifPresent(code -> {
                 var message = new SimpleMailMessage();
                 message.setFrom(from);
                 message.setTo(email);
-                message.setSubject("Reset your Kharcha password");
-                message.setText("Paste this code in Kharcha within 15 minutes:\n" + code);
+                String url = verify ? verifyUrl : resetUrl;
+                message.setSubject(verify ? "Verify your Kharcha email" : "Reset your Kharcha password");
+                message.setText("Paste this code in Kharcha within 15 minutes:\n" + code
+                    + (url.startsWith("https://") ? "\n" + url + "#token=" + code : ""));
                 smtp.send(message);
             });
         } catch (RuntimeException ignored) {
@@ -133,7 +165,7 @@ class Errors {
             code = "UNAUTHORIZED";
         } else if (error instanceof Duplicate) {
             status = 409;
-            code = "EMAIL_TAKEN";
+            code = "LINK_REQUIRED";
         } else if (error instanceof BadReset) {
             status = 400;
             code = "INVALID_RESET";

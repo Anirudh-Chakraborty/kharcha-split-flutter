@@ -14,6 +14,10 @@ class AppUser {
     String email;
     String fullName;
     String passwordHash;
+    String googleSubject;
+    boolean emailVerified;
+    String verificationHash;
+    Instant verificationUntil;
     UUID sessionId;
     String refreshHash;
     Instant refreshUntil;
@@ -41,5 +45,16 @@ interface Users extends Repository<AppUser, UUID> {
     Optional<AppUser> findByRefreshHash(String hash);
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<AppUser> findByResetHash(String hash);
+    @Modifying
+    @Query(value = """
+        insert into app_user(id,email,full_name,google_subject,email_verified)
+        values (:id,:email,:name,:subject,true) on conflict do nothing
+        """, nativeQuery = true)
+    int insertGoogle(UUID id, String email, String name, String subject);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<AppUser> findByGoogleSubject(String subject);
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<AppUser> findByVerificationHash(String hash);
     Optional<AppUser> findByIdAndSessionId(UUID id, UUID sessionId);
 }
