@@ -23,7 +23,7 @@ Kharcha is a cross-platform expense tracking, expense sharing, and settlement ap
 | Backend | Java, Spring Boot |
 | Database | PostgreSQL |
 | API | REST |
-| Authentication | Spring Security, JWT (planned) |
+| Authentication | Spring Security, JWT |
 | Design | Figma, Google Stitch |
 | Version Control | Git, GitHub |
 
@@ -32,7 +32,7 @@ Kharcha is a cross-platform expense tracking, expense sharing, and settlement ap
 ```text
 kharcha/
 ├── frontend/    # Flutter application
-├── backend/     # Spring Boot backend (planned)
+├── backend/     # Spring Boot backend
 ├── docs/        # Technical documentation
 ├── design/      # UI/UX design resources
 └── README.md
@@ -65,7 +65,7 @@ flutter test
 
 ### Backend
 
-Spring Boot backend development is planned for a subsequent development phase.
+Start PostgreSQL and follow [authentication setup](docs/ARCHITECTURE.md) before launching Flutter.
 
 ## Development Status
 
@@ -78,7 +78,7 @@ The project is currently under active development.
 - [ ] AI-assisted development workflow
 - [ ] UI/UX design integration
 - [ ] Flutter frontend foundation
-- [ ] Spring Boot backend foundation
+- [x] Spring Boot backend foundation
 - [ ] PostgreSQL database design
 - [ ] Core feature implementation
 - [ ] Testing and deployment

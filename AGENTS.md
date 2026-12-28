@@ -1,6 +1,6 @@
 # Working on Kharcha
 
-Run Git commands at the monorepo root and Flutter commands in `frontend/`. The client currently runs a counter demo. `backend/` is reserved for Java services. Consult [architecture](docs/ARCHITECTURE.md) for planned boundaries and [roadmap](docs/ROADMAP.md) for implementation status.
+Run Git commands at the monorepo root and Flutter commands in `frontend/`. The Flutter client uses the Spring Boot authentication API in `backend/`. Consult [architecture](docs/ARCHITECTURE.md) for planned boundaries and [roadmap](docs/ROADMAP.md) for implementation status.
 
 ## Feature work
 

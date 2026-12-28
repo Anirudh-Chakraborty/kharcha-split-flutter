@@ -1,0 +1,112 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:http/http.dart' as http;
+
+typedef Data = Map<String, dynamic>;
+
+class Failure implements Exception {
+  final int status;
+  final String message;
+  const Failure(this.status, this.message);
+}
+
+class Api {
+  final http.Client client;
+  Api(this.client);
+  static const base = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'http://10.0.2.2:8080/api/auth',
+  );
+  Future<Data> call(String path, {Data? body, String? access}) async {
+    final url = Uri.parse('$base/$path');
+    if (!kDebugMode && url.scheme != 'https') {
+      throw const Failure(0, 'Configure a secure API URL.');
+    }
+    final req = http.Request(body == null ? 'GET' : 'POST', url)
+      ..followRedirects = false;
+    req.headers['Content-Type'] = 'application/json';
+    if (access != null) req.headers['Authorization'] = 'Bearer $access';
+    if (body != null) req.bodyBytes = utf8.encode(jsonEncode(body));
+    final r = await client
+        .send(req)
+        .then(http.Response.fromStream)
+        .timeout(const Duration(seconds: 12));
+    if (r.statusCode >= 300) {
+      throw Failure(r.statusCode, switch (r.statusCode) {
+        401 => 'Email or password is incorrect.',
+        409 => 'Email already registered. Sign in instead.',
+        429 => 'Too many attempts. Try again in a minute.',
+        400 =>
+          path == 'reset-password'
+              ? 'Invalid or expired code. Request another.'
+              : 'Check your details and try again.',
+        _ => 'Service unavailable. Try again.',
+      });
+    }
+    return r.bodyBytes.isEmpty
+        ? {}
+        : jsonDecode(utf8.decode(r.bodyBytes)) as Data;
+  }
+}
+
+class AuthRepository {
+  final Api api;
+  final FlutterSecureStorage storage;
+  AuthRepository(this.api, this.storage);
+  static const key = 'kharcha.session';
+
+  Future<String> authenticate(String action, Data fields) async {
+    final data = await api.call(action, body: fields);
+    final name = data['user']['fullName'] as String;
+    await storage.write(
+      key: key,
+      value: jsonEncode({
+        'access': data['accessToken'],
+        'refresh': data['refreshToken'],
+      }),
+    );
+    return name;
+  }
+
+  Future<String?> restore() async {
+    final raw = await storage.read(key: key);
+    if (raw == null) return null;
+    final session = jsonDecode(raw);
+    try {
+      return (await api.call('me', access: session['access']))['fullName']
+          as String;
+    } on Failure catch (e) {
+      if (e.status != 401) rethrow;
+      try {
+        return await authenticate('refresh', {
+          'refreshToken': session['refresh'],
+        });
+      } on Failure catch (error) {
+        if (error.status != 401) rethrow;
+        await storage.delete(key: key);
+        throw const Failure(401, 'Session expired. Please sign in again.');
+      }
+    }
+  }
+
+  Future<bool> logout() async {
+    final raw = await storage.read(key: key);
+    await storage.delete(key: key);
+    if (raw == null) return true;
+    try {
+      await api.call(
+        'logout',
+        body: {'refreshToken': jsonDecode(raw)['refresh']},
+      );
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> recover(String action, Data fields) async {
+    await api.call(action, body: fields);
+  }
+}

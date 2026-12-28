@@ -1,6 +1,6 @@
 # Navigation evidence
 
-The Flutter client still launches the counter demo. The approved [Stitch project](https://stitch.google.com/projects/5957279063089892051) supplies visuals. Its project and screen listings expose no interaction graph.
+The Flutter client launches authentication. The approved [Stitch project](https://stitch.google.com/projects/5957279063089892051) supplies visuals. Its project and screen listings expose no interaction graph.
 
 ## Observed dashboard links
 
@@ -29,3 +29,9 @@ These review scenarios group related designs by task. Arrows indicate proposed s
 | Track personal spending | Personal Expense Dashboard → Add & History | Where is the entry point? Analytics is marked V2 Planned. |
 
 Activity and Profile have dashboard links. Widget taps and website entry points remain unspecified. For each transition, record the source and target IDs, trigger, presentation, back or dismissal behavior, authentication requirements and evidence. Confirm deep links and inaccessible group handling separately.
+
+## Phase 1 implementation for review
+
+The five 390 × 884 onboarding and authentication nodes in SCREEN_INVENTORY.md supplied the logo, dark green (#123D34) headers, 16/24 gutters, welcome benefits, account forms and two recovery steps. Stitch specifies Manrope and Inter. Flutter currently uses platform typography. Email replaces username and phone OTP becomes an emailed single-use code. Recovery is split into two pages. Loading, errors and the minimal account shell are implementation choices.
+
+Splash restores a session or opens Welcome. Create account and Sign in open the corresponding forms and successful submission replaces the form with the protected shell. Forgot password opens email entry, then code and password entry, then Sign in. Back reverses recovery steps or returns from either account form to Welcome. Sign out returns to Welcome. No financial destinations are enabled. These routes and visual deviations await review.
