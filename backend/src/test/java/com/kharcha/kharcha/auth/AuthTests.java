@@ -29,7 +29,7 @@ class AuthTests {
     final ObjectMapper json = new ObjectMapper();
 
     String request(String path, Object data, int expected) throws Exception {
-        var builder = HttpRequest.newBuilder(URI.create("http://localhost:"+port+(path.equals("dashboard") ? "/api/dashboard" : "/api/auth/"+path)));
+        var builder = HttpRequest.newBuilder(URI.create("http://localhost:"+port+(path.startsWith("/") ? path : path.equals("dashboard") ? "/api/dashboard" : "/api/auth/"+path)));
         if (data instanceof String token) builder.header("Authorization","Bearer "+token);
         else if (data != null) builder.header("Content-Type","application/json")
             .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(data)));
@@ -195,6 +195,51 @@ class AuthTests {
             """,id,group,payer,payer,amount);
         db.update("insert into bill_share(group_id,bill_id,user_id,amount_paise) values (?,?,?,?)",
             group,id,participant,amount);
+    }
+
+    @Test void pairBreakdown() throws Exception {
+        var session = verified();
+        var token = session.accessToken();
+        UUID me = session.user().id(), b = member(), c = member();
+        UUID group = tx.execute(t -> {
+            UUID id = group(me,b);
+            db.update("insert into group_member(group_id,user_id) values (?,?)",id,c);
+            bill(id,b,me,50000);
+            bill(id,me,b,20000);
+            bill(id,me,c,3333);
+            bill(id,c,b,30000);
+            bill(group(me,b),me,b,100);
+            return id;
+        });
+        String path = "/api/groups/"+group+"/balances";
+        request("/api/balances",null,401);
+        request(path+"/"+b,null,401);
+        request(path+"/"+me,token,403);
+        request(path+"/"+member(),token,403);
+        request(path+"/bad",token,400);
+        UUID hidden = tx.execute(t -> group(b,c));
+        request("/api/groups/"+hidden+"/balances",token,403);
+        request("/api/groups/"+hidden+"/balances/"+b,token,403);
+        var all = json.readTree(request("/api/balances",token,200));
+        assertEquals(3,all.get("debts").size());
+        var summary = json.readTree(request(path,token,200));
+        assertEquals(3333,summary.get("owedPaise").asLong());
+        assertEquals(30000,summary.get("owePaise").asLong());
+        assertEquals(-30000,json.readTree(request(path+"/"+b,token,200)).get("amountPaise").asLong());
+        db.update("""
+            insert into settlement_request(id,group_id,payer_id,receiver_id,amount_paise,status,resolved_at)
+            values (gen_random_uuid(),?,?,?,501,'CONFIRMED',now()),
+                   (gen_random_uuid(),?,?,?,700,'PENDING',null)
+            """,group,me,b,group,me,b);
+        var detail = json.readTree(request(path+"/"+b,token,200));
+        assertEquals(-29499,detail.get("amountPaise").asLong());
+        assertEquals(3,detail.get("entries").size());
+        long sum = 0;
+        for (var entry : detail.get("entries")) sum += entry.get("delta").asLong();
+        assertEquals(-29499,sum);
+        summary = json.readTree(request(path,token,200));
+        assertEquals(29499,summary.get("owePaise").asLong());
+        assertEquals(1,summary.get("pending").size());
     }
 
     @Test void dashboardSeparatesPairsAndGroups() throws Exception {

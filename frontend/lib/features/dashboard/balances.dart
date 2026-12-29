@@ -1,0 +1,205 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../brand.dart';
+import 'controls.dart';
+import 'dashboard.dart';
+
+void showBalances(
+  BuildContext context,
+  DashboardRepository repo, {
+  String? group,
+}) {
+  Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (_) => BalancePage<Dashboard>(
+        title: group == null ? 'Consolidated Balances' : 'Group Balances',
+        load: () => repo.balances(group),
+        content: (data) => [
+          if (group != null) Text(data.groups[group]!, style: heading),
+          Row(
+            children: [
+              Metric('You owe', rupees(data.owe), color: clay),
+              const SizedBox(width: 12),
+              Metric('You are owed', rupees(data.owed)),
+            ],
+          ),
+          const SizedBox(height: 16),
+          const Text('Outstanding Debts', style: heading),
+          if (data.debts.isEmpty) const Notice('No outstanding debts.'),
+          for (final item in data.debts) BalanceTile(repo, item),
+          if (data.pending.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            const Text('Pending Confirmations', style: heading),
+            const Text(
+              'These payments are still included in outstanding debt.',
+            ),
+            for (final item in data.pending) BalanceTile(repo, item),
+          ],
+        ],
+      ),
+    ),
+  );
+}
+
+String direction(int value) => value > 0
+    ? 'Owes you'
+    : value < 0
+    ? 'You owe'
+    : 'Settled';
+
+class BalanceTile extends StatelessWidget {
+  final DashboardRepository repo;
+  final Balance item;
+  const BalanceTile(this.repo, this.item, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final label = switch (item.incoming) {
+      true => 'Confirm receipt',
+      false => 'Awaiting confirmation',
+      null => direction(item.amount),
+    };
+    return Panel(
+      ListTile(
+        onTap: item.incoming != null
+            ? null
+            : () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => BalancePage<Breakdown>(
+                    title: 'Individual Balance Details',
+                    load: () => repo.details(item),
+                    content: (data) => [
+                      Text(data.person, style: heading),
+                      Text(item.group),
+                      const SizedBox(height: 12),
+                      Panel(
+                        Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Text(
+                            '${direction(data.amount)} · ${rupees(data.amount.abs())}',
+                            style: heading.copyWith(
+                              fontSize: 24,
+                              color: data.amount < 0 ? clay : pine,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      const Text('Balance breakdown', style: heading),
+                      const Text(
+                        'Positive amounts increase what you receive. Negative amounts increase what you owe.',
+                      ),
+                      if (data.entries.isEmpty)
+                        const Notice('No contributing bills or repayments.'),
+                      for (final entry in data.entries)
+                        Panel(
+                          ListTile(
+                            leading: Icon(
+                              entry.repayment
+                                  ? Icons.check_circle_outline
+                                  : Icons.receipt_long,
+                              color: pine,
+                            ),
+                            title: Text(entry.description),
+                            subtitle: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(entry.date),
+                                Text(
+                                  '${entry.delta > 0 ? "+" : ""}${rupees(entry.delta)}',
+                                  style: heading.copyWith(
+                                    color: entry.delta < 0 ? clay : pine,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+        trailing: item.incoming == null
+            ? const Icon(Icons.chevron_right)
+            : null,
+        title: Text(
+          item.person,
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(item.group),
+            Text(
+              '$label · ${rupees(item.amount.abs())}',
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                color: item.amount < 0 ? clay : pine,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class BalancePage<T extends Object> extends StatefulWidget {
+  final String title;
+  final Future<T> Function() load;
+  final List<Widget> Function(T) content;
+  const BalancePage({
+    required this.title,
+    required this.load,
+    required this.content,
+    super.key,
+  });
+  @override
+  State<BalancePage<T>> createState() => _BalancePageState<T>();
+}
+
+class _BalancePageState<T extends Object> extends State<BalancePage<T>> {
+  late Future<T> result = widget.load();
+  void reload() => setState(() {
+    result = widget.load();
+  });
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      backgroundColor: pine,
+      foregroundColor: Colors.white,
+      title: FittedBox(fit: BoxFit.scaleDown, child: Text(widget.title)),
+      actions: [
+        IconButton(
+          tooltip: 'Refresh balances',
+          onPressed: reload,
+          icon: const Icon(Icons.refresh),
+        ),
+      ],
+    ),
+    body: SafeArea(
+      child: FutureBuilder<T>(
+        future: result,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState != ConnectionState.done) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError) {
+            return Center(
+              child: Notice(
+                'Could not load balances. Check your connection and group access.',
+                retry: reload,
+              ),
+            );
+          }
+          return ListView(
+            padding: const EdgeInsets.all(16),
+            children: widget.content(snapshot.requireData),
+          );
+        },
+      ),
+    ),
+  );
+}

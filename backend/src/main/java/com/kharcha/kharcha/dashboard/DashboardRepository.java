@@ -25,22 +25,43 @@ public class DashboardRepository {
             """).param("actor", actor).query(Group.class).list();
     }
 
-    List<Debt> debts(UUID actor) {
-        // A bill credits its payer. A confirmed payment credits the debtor who paid.
-        return db.sql("""
+    private static final String PAIRS = """
             WITH entries AS (
-                SELECT b.group_id, b.payer_id AS credit, s.user_id AS debit, s.amount_paise
+                SELECT b.group_id, b.payer_id AS credit, s.user_id AS debit, s.amount_paise,
+                       b.id, 'BILL' AS kind, b.description, b.bill_date AS entry_date
                 FROM shared_bill b JOIN bill_share s ON s.bill_id = b.id
                 WHERE b.deleted_at IS NULL AND b.payer_id <> s.user_id
                     AND :actor IN (b.payer_id, s.user_id)
                 UNION ALL
-                SELECT group_id, payer_id, receiver_id, amount_paise FROM settlement_request
+                SELECT group_id, payer_id, receiver_id, amount_paise,
+                       id, 'CONFIRMED', 'Confirmed repayment', CAST(resolved_at AT TIME ZONE 'UTC' AS date)
+                FROM settlement_request
                 WHERE status = 'CONFIRMED' AND :actor IN (payer_id, receiver_id)
             ), pairs AS (
-                SELECT group_id, CASE WHEN credit = :actor THEN debit ELSE credit END AS person_id,
+                SELECT id, kind, description, entry_date, group_id, CASE WHEN credit = :actor THEN debit ELSE credit END AS person_id,
                        CASE WHEN credit = :actor THEN amount_paise ELSE -amount_paise END AS delta
-                FROM entries
+                FROM entries WHERE amount_paise > 0
             )
+            """;
+
+    String memberName(UUID group, UUID person) {
+        return db.sql("""
+            SELECT u.full_name FROM group_member m JOIN app_user u ON u.id=m.user_id
+            WHERE m.group_id=? AND m.user_id=? AND m.left_at IS NULL
+            """).params(group, person).query(String.class).optional().orElse(null);
+    }
+
+    List<Entry> entries(UUID actor, UUID group, UUID person) {
+        return db.sql(PAIRS + """
+            SELECT id, kind, description, entry_date, delta FROM pairs
+            WHERE group_id=:groupId AND person_id=:person
+            ORDER BY entry_date DESC, kind, id
+            """).param("actor", actor).param("groupId", group).param("person", person)
+            .query(Entry.class).list();
+    }
+
+    List<Debt> debts(UUID actor) {
+        return db.sql(PAIRS + """
             SELECT p.group_id, p.person_id, u.full_name AS person_name, CAST(sum(p.delta) AS bigint) AS amount_paise
             FROM pairs p JOIN app_user u ON u.id = p.person_id
             JOIN group_member m ON m.group_id = p.group_id AND m.user_id = :actor AND m.left_at IS NULL

@@ -1,3 +1,4 @@
+import 'balances.dart';
 import '../bills/view.dart';
 import '../groups/view.dart';
 import '../groups/repository.dart';
@@ -226,34 +227,10 @@ class _DashboardShellState extends State<DashboardShell> {
   List<Widget> rows(List<Balance> items, String empty) => [
     if (items.isEmpty) Notice(empty),
     for (final item in items)
-      Panel(
-        ListTile(
-          title: Text(
-            item.person,
-            style: const TextStyle(fontWeight: FontWeight.w600),
-          ),
-          subtitle: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(item.group),
-              Text(
-                '${switch (item.incoming) {
-                  true => "Confirm receipt",
-                  false => "Awaiting confirmation",
-                  null => item.amount > 0 ? "Owes you" : "You owe",
-                }} · ${rupees(item.amount.abs())}',
-                style: TextStyle(
-                  fontWeight: FontWeight.w600,
-                  color: item.amount < 0 ? clay : pine,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+      BalanceTile(DashboardRepository(widget.auth), item),
   ];
 
-  void balances(Dashboard data, bool pay) {
+  void settleUp(Dashboard data) {
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -262,13 +239,12 @@ class _DashboardShellState extends State<DashboardShell> {
           shrinkWrap: true,
           padding: const EdgeInsets.all(16),
           children: [
-            section(pay ? 'Settle Up' : 'Balances'),
-            if (pay)
-              const Text(
-                'Payments are not available yet. Pending amounts remain outstanding.',
-              ),
+            section('Settle Up'),
+            const Text(
+              'Payments are not available yet. Pending amounts remain outstanding.',
+            ),
             ...rows(
-              data.debts.where((b) => !pay || b.amount < 0).toList(),
+              data.debts.where((b) => b.amount < 0).toList(),
               'No outstanding debts.',
             ),
           ],
@@ -345,7 +321,7 @@ class _DashboardShellState extends State<DashboardShell> {
               child: Shortcut(
                 'Settle Up',
                 Icons.handshake,
-                () => balances(data, true),
+                () => settleUp(data),
               ),
             ),
             Expanded(
@@ -355,7 +331,7 @@ class _DashboardShellState extends State<DashboardShell> {
               child: Shortcut(
                 'Balances',
                 Icons.calculate,
-                () => balances(data, false),
+                () => showBalances(context, DashboardRepository(widget.auth)),
               ),
             ),
           ],

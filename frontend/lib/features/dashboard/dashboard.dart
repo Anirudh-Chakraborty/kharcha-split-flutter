@@ -2,11 +2,12 @@ import '../auth/repository.dart';
 import '../auth/state.dart';
 
 class Balance {
-  final String group, person, groupId;
+  final String group, person, groupId, personId;
   final int amount;
   final bool? incoming;
   Balance(Data row, Map<String, String> groups, {bool pending = false})
-    : groupId = row['groupId'],
+    : personId = row['personId'],
+      groupId = row['groupId'],
       group = groups[row['groupId']]!,
       person = row['personName'] as String,
       amount = row['amountPaise'] as int,
@@ -38,9 +39,18 @@ class DashboardRepository {
   final AuthState auth;
   DashboardRepository(this.auth);
 
-  Future<Dashboard> load() async {
-    Future<Dashboard> fetch() async =>
-        Dashboard(await auth.repo.authenticatedGet('../dashboard'));
+  Future<Dashboard> load() async => Dashboard(await _get('../dashboard'));
+
+  Future<Dashboard> balances(String? group) async => Dashboard(
+    await _get(group == null ? '../balances' : '../groups/$group/balances'),
+  );
+
+  Future<Breakdown> details(Balance pair) async => Breakdown(
+    await _get('../groups/${pair.groupId}/balances/${pair.personId}'),
+  );
+
+  Future<Data> _get(String path) async {
+    Future<Data> fetch() => auth.repo.authenticatedGet(path);
     try {
       return await fetch();
     } on Failure catch (e) {
@@ -66,4 +76,25 @@ String rupees(int paise) {
   }
   if (cents != '00') out.write('.$cents');
   return out.toString();
+}
+
+class Breakdown {
+  final int amount;
+  final String person;
+  final List<Contribution> entries;
+  Breakdown(Data data)
+    : amount = data['amountPaise'],
+      person = data['personName'],
+      entries = [for (final row in data['entries']) Contribution(row)];
+}
+
+class Contribution {
+  final String description, date;
+  final int delta;
+  final bool repayment;
+  Contribution(Data row)
+    : description = row['description'],
+      date = row['entryDate'],
+      delta = row['delta'],
+      repayment = row['kind'] == 'CONFIRMED';
 }

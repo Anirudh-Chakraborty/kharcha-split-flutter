@@ -88,3 +88,14 @@ The remaining projects are historical listings from 2026-12-16.
 | Splash Screen | MOBILE | `node_1266710989312665720` |
 
 Phase 4 inspected Stitch project 5957279063089892051 through MCP. Group picker node_5396710411587347303, group expenses node_9325677344112653647, add node_18101118162069197445, split node_17485337710610387016 and details node_11433787479843119800. The implementation combines participant controls and preview with the form, opens history from a receipt icon and reuses the form for edits. These adaptations, errors, deletion dialog and exact visual parity await review.
+
+## Phase 5 and Phase 9 follow-up
+
+Stitch project 5957279063089892051 returned consolidated node_12937300178377290809, group node_13944351280924879398 and individual node_16352871169181785017 as 390 × 884 mobile designs. The responses supplied no preview URL or HTML download URL. Alternate node_6963464316122881720 was unavailable. Existing light theme, two summary metrics, signed contribution cards, refresh, retry and empty states are implementation choices awaiting visual review.
+
+Phase 9 should address these Phase 4 UI issues observed in the Flutter source.
+
+- Group expense history is discoverable only through the receipt icon. Review a visible Expenses label alongside Balances.
+- Bill dates in history and details display raw ISO strings. Review local date formatting.
+- Form errors appear above the whole bill form without field-level guidance. Check visibility after scrolling to the split preview with the keyboard open.
+- Participant selection and split preview share a long bill form. Compare with the dedicated split design before deciding whether to separate them.

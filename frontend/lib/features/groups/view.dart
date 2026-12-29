@@ -1,3 +1,5 @@
+import '../dashboard/balances.dart';
+import '../dashboard/dashboard.dart';
 import '../bills/view.dart';
 
 import 'package:flutter/services.dart';
@@ -329,6 +331,18 @@ class _GroupViewState extends State<GroupView> {
                             : 'Group Details'),
             ),
             actions: [
+              if (g != null && !settings)
+                IconButton(
+                  tooltip: 'Group Balances',
+                  icon: const Icon(Icons.balance),
+                  onPressed: state.busy
+                      ? null
+                      : () => showBalances(
+                          context,
+                          DashboardRepository(widget.repo.auth),
+                          group: g.id,
+                        ),
+                ),
               if (g != null && !settings)
                 IconButton(
                   tooltip: 'Group Expenses',
