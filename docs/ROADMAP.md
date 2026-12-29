@@ -7,6 +7,7 @@
 | Phase 1 and 1.1 | Email and Google authentication, session rotation and Flyway V1–V2. |
 | Phase 2 | Light mobile shell, read-only debt summary and V3 foundations. No transaction entry yet. |
 | Phase 3 | Group creation, invitation preview and joining, members, creator controls and guarded exit. |
-| Later V1 | Shared bills and revisions, settlements, UPI handoff, profiles, history, notifications, offline bill queue, Android widget and launch website. |
+| Phase 4 | Shared bills, deterministic equal and percentage splits, group history, creator revisions and soft deletion. |
+| Later V1 | Settlements, UPI handoff, profiles, history, notifications, offline bill queue, Android widget and launch website. |
 | Release gates | Exercise two real accounts, rounding, authorization, concurrent and duplicate writes, edits, exit, offline replay and UPI fallback. Verify signing, SMTP and deployment. |
 | V2 | Account deletion deferred. Other exclusions in BUSINESS_RULES.md require separate approval. |

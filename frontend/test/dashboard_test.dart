@@ -28,7 +28,7 @@ void main() {
     addTearDown(t.view.reset);
     final client = MockClient((r) async {
       if (r.url.path.endsWith('/me')) return http.Response(profile, 200);
-      expect(r.url.path, '/api/dashboard');
+      expect(r.url.path, anyOf('/api/dashboard', '/api/groups/g'));
       expect(r.headers['Authorization'], 'Bearer a');
       return handler(r);
     });
@@ -106,7 +106,22 @@ void main() {
       body['pending'] = [
         {...row, 'incoming': true, 'amountPaise': 50},
       ];
-      await launch(t, (_) async => http.Response(jsonEncode(body), 200));
+      await launch(t, (request) async {
+        if (request.url.path.endsWith('/groups/g')) {
+          return http.Response(
+            jsonEncode({
+              'groupId': 'g',
+              'groupName': 'Trip',
+              'admin': true,
+              'members': [
+                {'id': 'a', 'fullName': 'Lee', 'self': true, 'admin': true},
+              ],
+            }),
+            200,
+          );
+        }
+        return http.Response(jsonEncode(body), 200);
+      });
       await t.pumpAndSettle();
       expect(find.text('₹1.01'), findsOneWidget);
       expect(find.textContaining('₹0.50'), findsOneWidget);
@@ -115,7 +130,8 @@ void main() {
       expect(find.textContaining('Selected Trip'), findsNothing);
       await t.tap(find.text('Trip'));
       await t.pumpAndSettle();
-      expect(find.textContaining('Selected Trip'), findsOneWidget);
+      expect(find.text('Amount (₹)'), findsOneWidget);
+      expect(find.text('Split preview'), findsOneWidget);
     },
   );
   test('dashboard retries with a rotated session after expiry', () async {

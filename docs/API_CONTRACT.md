@@ -1,6 +1,6 @@
 # REST contract status
 
-Financial writes are deferred. Candidate operations include viewing a group's expenses, submitting a split and recording repayment. Paths, methods per operation, payloads and versioning await agreement.
+See Phase 4 for shared bills. Settlement writes are deferred.
 
 For each operation, review resource scope, method semantics, authenticated actor, authorization rule, exact currency representation, validation, success response and error cases with the Flutter consumer. Specify pagination and deterministic ordering for collections. Agree on concurrency preconditions for edits and retry identity for payments.
 
@@ -39,3 +39,9 @@ No pagination for this snapshot. No writes. Unexpected failures return 500 INTER
 ## Phase 3 groups
 
 Bearer session required under /api/groups. GET collection returns {groups:[{groupId,groupName}]} ordered as dashboard. GET /{id} returns groupId, groupName, admin (caller), members (id, fullName, admin, self ordered by name then ID), nullable code and link. Collections are complete. POST collection {name} (trimmed, 1–100) returns details. POST /preview {code} returns groupName, creatorName and memberCount only. POST /join {code} returns details. POST /{id}/revoke and /{id}/regenerate require creator and return updated details. POST /{id}/leave returns 204. Other successes 200. Invalid inputs 400, expired session 401, forbidden 403, invalid/revoked invitation 404, duplicate membership or blocked leave 409. Never put invitation credentials in API URLs.
+
+## Phase 4 shared bills
+
+Bearer session, active member, /api/groups/{group}/bills. GET returns {bills:[...]} with complete live details by date descending then ID. GET /{id} returns one. POST creates with client UUID id, version 0, amountPaise integer, description, date (ISO), payerId, optional merchant/paymentMode/note, method EQUAL or PERCENTAGE and participants [{id,points}] with unit weights or basis points totaling 10000. POST /{id}/edit replaces with current version and matching ID. POST /{id}/delete takes {version}. Creator only for changes. Success 200, deletion returns {}. Details include creatorId, payerName and calculated participant amountPaise and name. Invalid 400, session 401, denied 403, missing 404, stale version, reused ID or protected obligations 409.
+
+Implementation choices pending review include two decimal percentage precision, rejecting duplicate creates by bill ID, and blocking changes involving former members. All writes lock ledger_group and snapshot the result into bill_revision. Settlement writes remain deferred.

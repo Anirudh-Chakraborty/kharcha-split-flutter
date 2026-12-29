@@ -2,9 +2,14 @@ import '../auth/repository.dart';
 import '../auth/state.dart';
 
 class Member {
+  final String id;
   final String name;
   final bool admin, self;
-  Member(Data d) : name = d['fullName'], admin = d['admin'], self = d['self'];
+  Member(Data d)
+    : id = d['id'] ?? '',
+      name = d['fullName'],
+      admin = d['admin'],
+      self = d['self'];
 }
 
 class Group {
@@ -69,4 +74,15 @@ class GroupRepository {
   Future<void> leave(String id) async {
     await _request('/$id/leave', {});
   }
+
+  Future<List<Data>> bills(String id) async =>
+      List<Data>.from((await _request('/$id/bills'))['bills']);
+
+  Future<Data> saveBill(String id, Data body) {
+    final suffix = body['version'] == 0 ? '' : "/${body['id']}/edit";
+    return _request('/$id/bills$suffix', body);
+  }
+
+  Future<Data> deleteBill(String id, Data bill) =>
+      _request("/$id/bills/${bill['id']}/delete", {'version': bill['version']});
 }

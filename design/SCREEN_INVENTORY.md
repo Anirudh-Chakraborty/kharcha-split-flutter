@@ -86,3 +86,5 @@ The remaining projects are historical listings from 2026-12-16.
 | Profile & Settings | MOBILE | `node_5351320224356388059` |
 | Sign In | MOBILE | `node_1838949933643736130` |
 | Splash Screen | MOBILE | `node_1266710989312665720` |
+
+Phase 4 inspected Stitch project 5957279063089892051 through MCP. Group picker node_5396710411587347303, group expenses node_9325677344112653647, add node_18101118162069197445, split node_17485337710610387016 and details node_11433787479843119800. The implementation combines participant controls and preview with the form, opens history from a receipt icon and reuses the form for edits. These adaptations, errors, deletion dialog and exact visual parity await review.

@@ -1,3 +1,5 @@
+import '../bills/view.dart';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -327,6 +329,22 @@ class _GroupViewState extends State<GroupView> {
                             : 'Group Details'),
             ),
             actions: [
+              if (g != null && !settings)
+                IconButton(
+                  tooltip: 'Group Expenses',
+                  icon: const Icon(Icons.receipt_long),
+                  onPressed: state.busy
+                      ? null
+                      : () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => Bills(widget.repo, g, () {
+                              widget.refresh();
+                              if (mounted) state.load(g.id);
+                            }),
+                          ),
+                        ),
+                ),
               if (g != null)
                 IconButton(
                   tooltip: 'Refresh group',

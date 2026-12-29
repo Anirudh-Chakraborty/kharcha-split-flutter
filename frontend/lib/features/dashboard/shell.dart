@@ -1,3 +1,4 @@
+import '../bills/view.dart';
 import '../groups/view.dart';
 import '../groups/repository.dart';
 
@@ -75,6 +76,33 @@ class _DashboardShellState extends State<DashboardShell> {
   late Future<Dashboard> future = DashboardRepository(widget.auth).load();
   String query = '';
   String? selected;
+
+  Future<void> addBill(String id) async {
+    if (selected != null) return;
+    setState(() => selected = id);
+    final repo = GroupRepository(widget.auth);
+    try {
+      final group = await repo.details(id);
+      if (!mounted || tab != TabPage.add || selected != id) return;
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => Bills(repo, group, () {
+            if (mounted) reload();
+          }, create: true),
+        ),
+      );
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not load group. Try again.')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => selected = null);
+    }
+  }
+
   void go(TabPage next) => setState(() => tab = next);
   void reload() => setState(() {
     future = DashboardRepository(widget.auth).load();
@@ -288,7 +316,7 @@ class _DashboardShellState extends State<DashboardShell> {
                   )
                 : null,
             onTap: page == TabPage.add
-                ? () => setState(() => selected = group.key)
+                ? () => addBill(group.key)
                 : () => openGroup(id: group.key),
           ),
         ),
@@ -393,10 +421,7 @@ class _DashboardShellState extends State<DashboardShell> {
         ),
         section('Active Groups'),
         ...groupCards,
-        if (selected != null)
-          Text(
-            'Selected ${data.groups[selected]}. Bill entry is not available yet.',
-          ),
+        if (selected != null) const LinearProgressIndicator(),
         TextButton(
           onPressed: () => openGroup(),
           child: const Text('Create New Group'),

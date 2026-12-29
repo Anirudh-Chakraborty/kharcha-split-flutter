@@ -1,0 +1,366 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../groups/repository.dart';
+import '../auth/repository.dart';
+import 'draft.dart';
+
+class Bills extends StatefulWidget {
+  final GroupRepository repo;
+  final Group group;
+  final VoidCallback refresh;
+  final bool create;
+  const Bills(
+    this.repo,
+    this.group,
+    this.refresh, {
+    this.create = false,
+    super.key,
+  });
+  @override
+  State<Bills> createState() => _BillsState();
+}
+
+class _BillsState extends State<Bills> {
+  List<Data>? rows;
+  Data? detail;
+  Draft? draft;
+  bool busy = false;
+  String? error;
+  Group get group => widget.group;
+  @override
+  void initState() {
+    super.initState();
+    if (widget.create) {
+      draft = Draft(group, null);
+    } else {
+      load();
+    }
+  }
+
+  Future<void> load() async {
+    setState(() {
+      busy = true;
+      error = null;
+    });
+    try {
+      final result = await widget.repo.bills(group.id);
+      if (mounted) setState(() => rows = result);
+    } catch (_) {
+      if (mounted) {
+        setState(() => error = 'Could not load bills. Check your connection.');
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> submit({bool deleting = false}) async {
+    if (busy) return;
+    if (deleting) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Delete bill?'),
+          content: const Text(
+            'This removes the bill from group balances. Its audit history is kept.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Delete'),
+            ),
+          ],
+        ),
+      );
+      if (!mounted || confirmed != true) return;
+    }
+    setState(() {
+      busy = true;
+      error = null;
+    });
+    try {
+      if (deleting) {
+        await widget.repo.deleteBill(group.id, detail!);
+      } else {
+        await widget.repo.saveBill(group.id, draft!.payload());
+      }
+      widget.refresh();
+      if (!mounted) return;
+      if (widget.create) {
+        Navigator.pop(context);
+        return;
+      }
+      setState(() {
+        detail = null;
+        draft = null;
+        rows = null;
+      });
+      await load();
+    } on FormatException catch (e) {
+      error = e.message;
+    } on Failure catch (e) {
+      error = switch (e.status) {
+        403 => 'Only the creator can change this bill. Check group membership.',
+        409 =>
+          'Bill conflict. Refresh history and check for protected payments.',
+        400 => 'Check the bill fields and active members.',
+        _ => 'Save failed. Check history before retrying.',
+      };
+    } catch (_) {
+      error = 'Check your connection and bill history before retrying.';
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  void back() {
+    if (widget.create || draft == null && detail == null) {
+      Navigator.pop(context);
+      return;
+    }
+    setState(() {
+      error = null;
+      if (draft != null) {
+        draft = null;
+      } else {
+        detail = null;
+      }
+    });
+  }
+
+  Widget heading(String title) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 14),
+    child: Text(title, style: Theme.of(context).textTheme.titleLarge),
+  );
+  Widget money(int n) => Text(
+    '₹${decimal(n)}',
+    semanticsLabel: '${n ~/ 100} rupees and ${n % 100} paise',
+    style: const TextStyle(fontWeight: FontWeight.bold),
+  );
+  List<Widget> form(Draft d) {
+    Map<String, int>? shares;
+    String? warning;
+    try {
+      shares = d.preview();
+    } on FormatException catch (e) {
+      warning = e.message;
+    }
+    return [
+      heading(group.name),
+      TextFormField(
+        initialValue: d.amount,
+        decoration: const InputDecoration(labelText: 'Amount (₹)'),
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        onChanged: (v) => setState(() => d.amount = v),
+      ),
+      for (final e in {
+        'description': 'Description',
+        'merchant': 'Merchant (optional)',
+        'paymentMode': 'Payment mode (optional)',
+        'note': 'Notes (optional)',
+      }.entries)
+        TextFormField(
+          initialValue: d.fields[e.key],
+          maxLength: const {
+            'description': 255,
+            'merchant': 150,
+            'paymentMode': 50,
+            'note': 4000,
+          }[e.key],
+          decoration: InputDecoration(labelText: e.value),
+          onChanged: (v) => d.fields[e.key] = v,
+        ),
+      DropdownButtonFormField<String>(
+        initialValue: d.payer,
+        isExpanded: true,
+        decoration: const InputDecoration(labelText: 'Paid by'),
+        items: [
+          for (final m in group.members)
+            DropdownMenuItem(value: m.id, child: Text(m.name)),
+        ],
+        onChanged: (v) => setState(() => d.payer = v!),
+      ),
+      ListTile(
+        title: Text(d.date),
+        leading: const Icon(Icons.calendar_today),
+        onTap: () async {
+          final date = await showDatePicker(
+            context: context,
+            initialDate: DateTime.parse(d.date),
+            firstDate: DateTime(1),
+            lastDate: DateTime(9999, 12, 31),
+          );
+          if (mounted && date != null) {
+            setState(() => d.date = date.toIso8601String().substring(0, 10));
+          }
+        },
+      ),
+      heading('Configure split'),
+      SegmentedButton<bool>(
+        segments: const [
+          ButtonSegment(value: true, label: Text('Equal')),
+          ButtonSegment(value: false, label: Text('Percentage')),
+        ],
+        selected: {d.equal},
+        onSelectionChanged: (s) => setState(() => d.equal = s.first),
+      ),
+      for (final m in group.members)
+        Card(
+          key: ValueKey(m.id),
+          child: Column(
+            children: [
+              CheckboxListTile(
+                title: Text(m.name),
+                value: d.selected.contains(m.id),
+                onChanged: (v) => setState(() {
+                  if (v!) {
+                    d.selected.add(m.id);
+                  } else {
+                    d.selected.remove(m.id);
+                  }
+                }),
+              ),
+              if (!d.equal && d.selected.contains(m.id))
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: TextFormField(
+                    initialValue: d.percentages[m.id],
+                    decoration: InputDecoration(labelText: '${m.name} (%)'),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    onChanged: (v) => setState(() => d.percentages[m.id] = v),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      heading('Split preview'),
+      if (warning != null) Text(warning),
+      if (shares != null)
+        for (final m in group.members)
+          if (shares.containsKey(m.id))
+            ListTile(title: Text(m.name), subtitle: money(shares[m.id]!)),
+      FilledButton(
+        onPressed: shares == null ? null : () => submit(),
+        child: const Text('Save Bill'),
+      ),
+    ];
+  }
+
+  List<Widget> details(Data b) {
+    final active = group.members.map((m) => m.id).toSet();
+    return [
+      heading(b['description']),
+      money(b['amountPaise']),
+      Text('Paid by ${b['payerName']} · ${b['date']}'),
+      for (final k in ['merchant', 'paymentMode', 'note'])
+        if ((b[k] ?? '') != '') ListTile(title: Text(k), subtitle: Text(b[k])),
+      heading(b['method'] == 'EQUAL' ? 'Equal split' : 'Percentage split'),
+      for (final p in b['participants'])
+        ListTile(
+          title: Text(p['name']),
+          subtitle: money(p['amountPaise']),
+          trailing: b['method'] == 'EQUAL'
+              ? null
+              : Text('${decimal(p['points'])}%'),
+        ),
+      if (group.members.any((m) => m.self && m.id == b['creatorId']))
+        if (active.contains(b['payerId']) &&
+            b['participants'].every((p) => active.contains(p['id']))) ...[
+          FilledButton(
+            onPressed: () => setState(() => draft = Draft(group, b)),
+            child: const Text('Edit Bill'),
+          ),
+          TextButton(
+            onPressed: () => submit(deleting: true),
+            child: const Text('Delete Bill'),
+          ),
+        ] else
+          const Text('This bill includes a former member.'),
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) => PopScope(
+    canPop: !busy && (widget.create || detail == null && draft == null),
+    onPopInvokedWithResult: (pop, _) {
+      if (!pop && !busy) back();
+    },
+    child: Scaffold(
+      appBar: AppBar(
+        backgroundColor: const Color(0xff123d34),
+        foregroundColor: Colors.white,
+        leading: BackButton(onPressed: busy ? null : back),
+        title: Text(
+          draft != null
+              ? (detail == null ? 'Add Bill' : 'Edit Bill')
+              : detail != null
+              ? 'Bill Details'
+              : 'Group Expenses',
+        ),
+      ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            if (busy) const LinearProgressIndicator(),
+            if (error != null) Semantics(liveRegion: true, child: Text(error!)),
+            Expanded(
+              child: AbsorbPointer(
+                absorbing: busy,
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    key: ValueKey(draft),
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (draft != null)
+                        ...form(draft!)
+                      else if (detail != null)
+                        ...details(detail!)
+                      else ...[
+                        heading(group.name),
+                        FilledButton(
+                          onPressed: () => setState(() {
+                            error = null;
+                            draft = Draft(group, null);
+                          }),
+                          child: const Text('Add Bill'),
+                        ),
+                        if (rows == null && !busy)
+                          TextButton(
+                            onPressed: load,
+                            child: const Text('Retry'),
+                          ),
+                        if (rows?.isEmpty == true)
+                          const Text('No shared bills yet.'),
+                        for (final b in rows ?? <Data>[])
+                          Card(
+                            child: ListTile(
+                              title: Text(b['description']),
+                              subtitle: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text("${b['date']} · ${b['payerName']}"),
+                                  money(b['amountPaise']),
+                                ],
+                              ),
+                              onTap: () => setState(() => detail = b),
+                            ),
+                          ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
