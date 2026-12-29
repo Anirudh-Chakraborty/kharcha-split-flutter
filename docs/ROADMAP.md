@@ -9,6 +9,7 @@
 | Phase 3 | Group creation, invitation preview and joining, members, creator controls and guarded exit. |
 | Phase 4 | Shared bills, deterministic equal and percentage splits, group history, creator revisions and soft deletion. |
 | Phase 5 | Read-only group and consolidated balances, pairwise bill and confirmed repayment breakdown. |
-| Later V1 | Settlements, UPI handoff, profiles, history, notifications, offline bill queue, Android widget and launch website. |
+| Phase 6 | Settlements, receiving UPI ID and external handoff. Device validation outstanding. |
+| Remaining V1 through Phase 11 | Profiles, history, notifications, offline bill queue, Android widget and launch website. |
 | Release gates | Exercise two real accounts, rounding, authorization, concurrent and duplicate writes, edits, exit, offline replay and UPI fallback. Verify signing, SMTP and deployment. |
 | V2 | Account deletion deferred. Other exclusions in BUSINESS_RULES.md require separate approval. |

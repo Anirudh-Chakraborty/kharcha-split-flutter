@@ -81,4 +81,46 @@ class BillTests {
         assertTrue(bills.read(owner,group,null).isEmpty());
         assertEquals(3,db.queryForObject("SELECT count(*) FROM bill_revision WHERE bill_id=?",Integer.class,id));
     }
+    @Autowired SettlementService payments;
+
+    @Test void repayments() throws Exception {
+        UUID a=UUID.randomUUID(), b=UUID.randomUUID(), id=UUID.randomUUID();
+        Jwt owner=account(a), other=account(b);
+        UUID group=groups.create(owner,"Payments").groupId();
+        members.add(group,b);
+        var zero=LongNode.valueOf(0);
+        bills.write(owner,group,null,new BillInput(id,zero,LongNode.valueOf(101),"Tea",LocalDate.now(),a,
+            null,null,null,"EQUAL",List.of(part(b,1))),zero);
+        var partial=new Declaration(UUID.randomUUID(),a,LongNode.valueOf(51));
+        var rest=new Declaration(UUID.randomUUID(),a,LongNode.valueOf(50));
+        var confirm=new Decision("CONFIRMED",null);
+        var cancel=new Decision("CANCELLED",null);
+        var reject=new Decision("REJECTED","Missing");
+        assertEquals("PENDING",payments.declare(other,group,partial));
+        assertEquals("PENDING",payments.declare(other,group,partial));
+        assertThrows(GroupService.Denied.class,()->payments.declare(other,group,new Declaration(UUID.randomUUID(),a,LongNode.valueOf(51))));
+        assertThrows(GroupService.Denied.class,()->bills.write(owner,group,id,null,LongNode.valueOf(1)));
+        assertThrows(GroupService.Denied.class,()->payments.decide(other,group,partial.id(),confirm));
+        assertThrows(GroupService.Denied.class,()->payments.decide(other,group,partial.id(),reject));
+        assertThrows(GroupService.Denied.class,()->payments.decide(owner,group,partial.id(),cancel));
+        var pool=Executors.newFixedThreadPool(2);
+        try {
+            Callable<String> action=()->payments.decide(owner,group,partial.id(),confirm);
+            for(var result:pool.invokeAll(List.of(action,action))) assertEquals("CONFIRMED",result.get());
+        } finally { pool.shutdownNow(); }
+        payments.declare(other,group,rest);
+        payments.decide(owner,group,rest.id(),reject);
+        for(var decision:List.of(cancel,confirm)) {
+            var next=new Declaration(UUID.randomUUID(),a,rest.amountPaise());
+            payments.declare(other,group,next);
+            payments.decide(decision==cancel?other:owner,group,next.id(),decision);
+        }
+        assertFalse(dashboard.blocksExit(b,group));
+        assertTrue(payments.history(owner).toString().contains("Missing"));
+        bills.write(other,group,null,new BillInput(UUID.randomUUID(),zero,LongNode.valueOf(1),"Return",LocalDate.now(),b,
+            null,null,null,"EQUAL",List.of(part(a,1))),zero);
+        assertTrue(dashboard.blocksExit(b,group));
+        assertThrows(GroupService.Denied.class,()->payments.declare(other,group,new Declaration(rest.id(),a,LongNode.valueOf(1))));
+        assertEquals("PENDING",payments.declare(owner,group,new Declaration(UUID.randomUUID(),b,LongNode.valueOf(1))));
+    }
 }

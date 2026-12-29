@@ -1,3 +1,5 @@
+import 'payments.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../brand.dart';
@@ -11,37 +13,35 @@ void showBalances(
 }) {
   Navigator.push(
     context,
-    MaterialPageRoute(
-      builder: (_) => BalancePage<Dashboard>(
-        title: group == null ? 'Consolidated Balances' : 'Group Balances',
-        load: () => repo.balances(group),
-        content: (data) => [
-          if (group != null) Text(data.groups[group]!, style: heading),
-          Row(
-            children: [
-              Metric('You owe', rupees(data.owe), color: clay),
-              const SizedBox(width: 12),
-              Metric('You are owed', rupees(data.owed)),
-            ],
-          ),
-          const SizedBox(height: 16),
-          const Text('Outstanding Debts', style: heading),
-          if (data.debts.isEmpty) const Notice('No outstanding debts.'),
-          for (final item in data.debts) BalanceTile(repo, item),
-          if (data.pending.isNotEmpty) ...[
-            const SizedBox(height: 16),
-            const Text('Pending Confirmations', style: heading),
-            const Text(
-              'These payments are still included in outstanding debt.',
-            ),
-            for (final item in data.pending) BalanceTile(repo, item),
-          ],
-        ],
-      ),
-    ),
+    MaterialPageRoute(builder: (_) => balanceView(repo, group)),
   );
 }
 
+Widget balanceView(DashboardRepository repo, String? group) =>
+    BalancePage<Dashboard>(
+      title: group == null ? 'Consolidated Balances' : 'Group Balances',
+      load: () => repo.balances(group),
+      content: (data) => [
+        if (group != null) Text(data.groups[group]!, style: heading),
+        Row(
+          children: [
+            Metric('You owe', rupees(data.owe), color: clay),
+            const SizedBox(width: 12),
+            Metric('You are owed', rupees(data.owed)),
+          ],
+        ),
+        const SizedBox(height: 16),
+        const Text('Outstanding Debts', style: heading),
+        if (data.debts.isEmpty) const Notice('No outstanding debts.'),
+        for (final item in data.debts) BalanceTile(repo, item),
+        if (data.pending.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          const Text('Pending Confirmations', style: heading),
+          const Text('These payments are still included in outstanding debt.'),
+          for (final item in data.pending) BalanceTile(repo, item),
+        ],
+      ],
+    );
 String direction(int value) => value > 0
     ? 'Owes you'
     : value < 0
@@ -63,7 +63,7 @@ class BalanceTile extends StatelessWidget {
     return Panel(
       ListTile(
         onTap: item.incoming != null
-            ? null
+            ? () => reviewPayment(context, repo, item)
             : () => Navigator.push(
                 context,
                 MaterialPageRoute(
@@ -87,6 +87,13 @@ class BalanceTile extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 16),
+                      if (data.amount < 0)
+                        Builder(
+                          builder: (c) => FilledButton(
+                            onPressed: () => pay(c, repo, item),
+                            child: const Text('Settle Up'),
+                          ),
+                        ),
                       const Text('Balance breakdown', style: heading),
                       const Text(
                         'Positive amounts increase what you receive. Negative amounts increase what you owe.',
@@ -161,6 +168,18 @@ class BalancePage<T extends Object> extends StatefulWidget {
 }
 
 class _BalancePageState<T extends Object> extends State<BalancePage<T>> {
+  @override
+  void initState() {
+    super.initState();
+    ledgerChanges.addListener(reload);
+  }
+
+  @override
+  void dispose() {
+    ledgerChanges.removeListener(reload);
+    super.dispose();
+  }
+
   late Future<T> result = widget.load();
   void reload() => setState(() {
     result = widget.load();

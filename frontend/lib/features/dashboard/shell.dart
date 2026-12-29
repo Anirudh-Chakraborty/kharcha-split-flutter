@@ -1,3 +1,4 @@
+import 'payments.dart';
 import 'balances.dart';
 import '../bills/view.dart';
 import '../groups/view.dart';
@@ -34,6 +35,7 @@ class _DashboardShellState extends State<DashboardShell> {
   @override
   void initState() {
     super.initState();
+    ledgerChanges.addListener(reload);
     invitations.setMethodCallHandler((call) async {
       if (call.method == 'open' && mounted) {
         openGroup(link: call.arguments as String);
@@ -54,6 +56,7 @@ class _DashboardShellState extends State<DashboardShell> {
   @override
   void dispose() {
     invitations.setMethodCallHandler(null);
+    ledgerChanges.removeListener(reload);
     super.dispose();
   }
 
@@ -156,6 +159,12 @@ class _DashboardShellState extends State<DashboardShell> {
                       if (page == TabPage.profile)
                         list(page, [
                           section('Profile'),
+                          ListTile(
+                            title: const Text('Receiving UPI ID'),
+                            trailing: const Icon(Icons.edit),
+                            onTap: () =>
+                                editUpi(context, DashboardRepository(auth)),
+                          ),
                           Panel(
                             ListTile(
                               leading: const Icon(Icons.person, color: pine),
@@ -231,24 +240,10 @@ class _DashboardShellState extends State<DashboardShell> {
   ];
 
   void settleUp(Dashboard data) {
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (_) => SafeArea(
-        child: ListView(
-          shrinkWrap: true,
-          padding: const EdgeInsets.all(16),
-          children: [
-            section('Settle Up'),
-            const Text(
-              'Payments are not available yet. Pending amounts remain outstanding.',
-            ),
-            ...rows(
-              data.debts.where((b) => b.amount < 0).toList(),
-              'No outstanding debts.',
-            ),
-          ],
-        ),
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => settlements(DashboardRepository(widget.auth)),
       ),
     );
   }

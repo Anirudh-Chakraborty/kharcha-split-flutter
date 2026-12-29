@@ -4,9 +4,11 @@ import '../auth/state.dart';
 class Balance {
   final String group, person, groupId, personId;
   final int amount;
+  final String? id;
   final bool? incoming;
   Balance(Data row, Map<String, String> groups, {bool pending = false})
-    : personId = row['personId'],
+    : id = row['id'],
+      personId = row['personId'],
       groupId = row['groupId'],
       group = groups[row['groupId']]!,
       person = row['personName'] as String,

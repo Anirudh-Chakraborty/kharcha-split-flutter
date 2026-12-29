@@ -1,3 +1,4 @@
+import '../dashboard/payments.dart';
 import '../dashboard/balances.dart';
 import '../dashboard/dashboard.dart';
 import '../bills/view.dart';
@@ -318,88 +319,121 @@ class _GroupViewState extends State<GroupView> {
         onPopInvokedWithResult: (pop, _) {
           if (!pop && !state.busy) setState(() => settings = false);
         },
-        child: Scaffold(
-          appBar: AppBar(
-            backgroundColor: pine,
-            foregroundColor: Colors.white,
-            title: Text(
-              settings
-                  ? 'Group Settings'
-                  : g?.name ??
-                        (widget.id == null
-                            ? 'Create or Join Group'
-                            : 'Group Details'),
+        child: DefaultTabController(
+          length: 4,
+          child: Scaffold(
+            appBar: AppBar(
+              backgroundColor: pine,
+              foregroundColor: Colors.white,
+              title: Text(
+                settings
+                    ? 'Group Settings'
+                    : g?.name ??
+                          (widget.id == null
+                              ? 'Create or Join Group'
+                              : 'Group Details'),
+              ),
+              bottom: g != null && !settings
+                  ? const TabBar(
+                      isScrollable: true,
+                      labelColor: Colors.white,
+                      unselectedLabelColor: Colors.white70,
+                      tabs: [
+                        Tab(text: 'Details'),
+                        Tab(text: 'Expenses'),
+                        Tab(text: 'Balances'),
+                        Tab(text: 'Settle'),
+                      ],
+                    )
+                  : null,
+              actions: [
+                if (g != null && !settings)
+                  IconButton(
+                    tooltip: 'Group Balances',
+                    icon: const Icon(Icons.balance),
+                    onPressed: state.busy
+                        ? null
+                        : () => showBalances(
+                            context,
+                            DashboardRepository(widget.repo.auth),
+                            group: g.id,
+                          ),
+                  ),
+                if (g != null && !settings)
+                  IconButton(
+                    tooltip: 'Group Expenses',
+                    icon: const Icon(Icons.receipt_long),
+                    onPressed: state.busy
+                        ? null
+                        : () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => Bills(widget.repo, g, () {
+                                widget.refresh();
+                                if (mounted) state.load(g.id);
+                              }),
+                            ),
+                          ),
+                  ),
+                if (g != null)
+                  IconButton(
+                    tooltip: 'Refresh group',
+                    onPressed: state.busy ? null : () => state.load(g.id),
+                    icon: const Icon(Icons.refresh),
+                  ),
+              ],
             ),
-            actions: [
-              if (g != null && !settings)
-                IconButton(
-                  tooltip: 'Group Balances',
-                  icon: const Icon(Icons.balance),
-                  onPressed: state.busy
-                      ? null
-                      : () => showBalances(
-                          context,
-                          DashboardRepository(widget.repo.auth),
-                          group: g.id,
-                        ),
-                ),
-              if (g != null && !settings)
-                IconButton(
-                  tooltip: 'Group Expenses',
-                  icon: const Icon(Icons.receipt_long),
-                  onPressed: state.busy
-                      ? null
-                      : () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => Bills(widget.repo, g, () {
-                              widget.refresh();
-                              if (mounted) state.load(g.id);
-                            }),
+            body: Builder(
+              builder: (_) {
+                final detailsView = SafeArea(
+                  child: Column(
+                    children: [
+                      if (state.busy) const LinearProgressIndicator(),
+                      if (state.error != null)
+                        Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Semantics(
+                            liveRegion: true,
+                            child: Text(
+                              state.error!,
+                              style: const TextStyle(color: clay),
+                            ),
                           ),
                         ),
-                ),
-              if (g != null)
-                IconButton(
-                  tooltip: 'Refresh group',
-                  onPressed: state.busy ? null : () => state.load(g.id),
-                  icon: const Icon(Icons.refresh),
-                ),
-            ],
-          ),
-          body: SafeArea(
-            child: Column(
-              children: [
-                if (state.busy) const LinearProgressIndicator(),
-                if (state.error != null)
-                  Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Semantics(
-                      liveRegion: true,
-                      child: Text(
-                        state.error!,
-                        style: const TextStyle(color: clay),
+                      Expanded(
+                        child: AbsorbPointer(
+                          absorbing: state.busy,
+                          child: ListView(
+                            controller: scroll,
+                            padding: const EdgeInsets.all(16),
+                            children: [
+                              if (g != null)
+                                ...details(g)
+                              else if (widget.id == null)
+                                ...forms()
+                              else if (!state.busy)
+                                button('Retry', () => state.load(widget.id!)),
+                            ],
+                          ),
+                        ),
                       ),
-                    ),
+                    ],
                   ),
-                Expanded(
-                  child: AbsorbPointer(
-                    absorbing: state.busy,
-                    child: ListView(
-                      controller: scroll,
-                      padding: const EdgeInsets.all(16),
-                      children: [
-                        if (g != null)
-                          ...details(g)
-                        else if (widget.id == null)
-                          ...forms()
-                        else if (!state.busy)
-                          button('Retry', () => state.load(widget.id!)),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
+                );
+                if (g == null || settings) return detailsView;
+                final repo = DashboardRepository(widget.repo.auth);
+                return TabBarView(
+                  children: [
+                    detailsView,
+                    Bills(widget.repo, g, () {
+                      widget.refresh();
+                      ledgerChanges.value++;
+                    }),
+                    balanceView(repo, g.id),
+                    settlements(repo, g.id),
+                  ],
+                );
+              },
             ),
           ),
         ),

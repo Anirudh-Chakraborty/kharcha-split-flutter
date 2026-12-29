@@ -75,8 +75,8 @@ class BillRepository {
               UNION ALL SELECT payer_id,receiver_id,-amount_paise FROM settlement_request
               WHERE group_id=? AND status='CONFIRMED'
             ), reserved AS (
-              SELECT payer_id a,receiver_id b,sum(CASE WHEN status='PENDING' THEN amount_paise ELSE 0 END) held
-              FROM settlement_request WHERE group_id=? AND status IN ('PENDING','CONFIRMED') GROUP BY 1,2
+              SELECT payer_id a,receiver_id b,sum(amount_paise) held
+              FROM settlement_request WHERE group_id=? AND status='PENDING' GROUP BY 1,2
             )
             SELECT concat(a,':',b),coalesce(sum(CASE WHEN debtor=a THEN amount ELSE -amount END),0)-held
             FROM reserved LEFT JOIN flows ON (debtor=a AND creditor=b) OR (debtor=b AND creditor=a)

@@ -274,4 +274,40 @@ class AuthTests {
             tx.executeWithoutResult(t -> bill(group(me,member()),me,member(),1)));
         assertEquals(0,db.queryForObject("select count(*) from shared_bill where creator_id=?",Integer.class,me));
     }
+    void paymentPost(String path,String token,Object data,int status) throws Exception {
+        var req=HttpRequest.newBuilder(URI.create("http://localhost:"+port+path))
+            .header("Authorization","Bearer "+token).header("Content-Type","application/json")
+            .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(data))).build();
+        assertEquals(status,client.send(req,HttpResponse.BodyHandlers.discarding()).statusCode());
+    }
+
+    @Test void liveSettlement() throws Exception {
+        var payer=verified();
+        String second=UUID.randomUUID()+"@example.org";
+        auth.register(second,"Receiver",password);
+        auth.verify(auth.verification(second).orElseThrow(),password);
+        var receiver=auth.login(second,password);
+        UUID a=payer.user().id(), b=receiver.user().id();
+        UUID group=tx.execute(t->{
+            UUID id=group(a,b);
+            bill(id,b,a,2501);
+            bill(id,a,b,500);
+            return id;
+        });
+        String path="/api/groups/"+group, token=payer.accessToken(), other=receiver.accessToken();
+        paymentPost("/api/groups/receiving-upi",other,Map.of("upiId","test@bank"),200);
+        assertEquals("test@bank",json.readTree(request(path+"/receiving-upi/"+b,token,200)).get("upiId").asString());
+        UUID id=UUID.randomUUID();
+        var body=Map.of("id",id,"receiverId",b,"amountPaise",2001);
+        paymentPost(path+"/settlements",token,body,200);
+        paymentPost(path+"/settlements",token,body,200);
+        assertEquals(-2001,json.readTree(request(path+"/balances/"+b,token,200)).get("amountPaise").asLong());
+        String action=path+"/settlements/"+id;
+        var confirm=Map.of("status","CONFIRMED");
+        paymentPost(action,token,confirm,403);
+        paymentPost(action,other,confirm,200);
+        paymentPost(action,other,confirm,200);
+        assertEquals(0,json.readTree(request(path+"/balances/"+b,token,200)).get("amountPaise").asLong());
+        assertEquals(1,json.readTree(request("/api/groups/settlements",token,200)).get("payments").size());
+    }
 }

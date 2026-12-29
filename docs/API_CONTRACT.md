@@ -1,6 +1,6 @@
 # REST contract status
 
-See Phase 4 for shared bills. Settlement writes are deferred.
+See Phase 4 for shared bills. See Phase 6 for repayments.
 
 For each operation, review resource scope, method semantics, authenticated actor, authorization rule, exact currency representation, validation, success response and error cases with the Flutter consumer. Specify pagination and deterministic ordering for collections. Agree on concurrency preconditions for edits and retry identity for payments.
 
@@ -44,8 +44,11 @@ Bearer session required under /api/groups. GET collection returns {groups:[{grou
 
 Bearer session, active member, /api/groups/{group}/bills. GET returns {bills:[...]} with complete live details by date descending then ID. GET /{id} returns one. POST creates with client UUID id, version 0, amountPaise integer, description, date (ISO), payerId, optional merchant/paymentMode/note, method EQUAL or PERCENTAGE and participants [{id,points}] with unit weights or basis points totaling 10000. POST /{id}/edit replaces with current version and matching ID. POST /{id}/delete takes {version}. Creator only for changes. Success 200, deletion returns {}. Details include creatorId, payerName and calculated participant amountPaise and name. Invalid 400, session 401, denied 403, missing 404, stale version, reused ID or protected obligations 409.
 
-Implementation choices pending review include two decimal percentage precision, rejecting duplicate creates by bill ID, and blocking changes involving former members. All writes lock ledger_group and snapshot the result into bill_revision. Settlement writes remain deferred.
+Implementation choices pending review include two decimal percentage precision, rejecting duplicate creates by bill ID, and blocking changes involving former members. All writes lock ledger_group and snapshot the result into bill_revision. Settlement writes follow Phase 6.
 
 ## Phase 5 read contract
 
 Authenticated GET /api/balances and /api/groups/{groupId}/balances return the dashboard shape for the current member across active groups or one active group. GET /api/groups/{groupId}/balances/{personId} requires another active member of that group. Returns groupId, personId, personName, amountPaise and entries (id, kind BILL or CONFIRMED, description, entryDate ISO date in UTC for confirmations, delta signed paise). Positive means receivable. Entries sum to amountPaise. Pending requests remain separate. Invalid membership or self lookup returns 403.
+
+## Phase 6
+Authenticated under /api/groups. GET and POST /receiving-upi use {upiId}. GET /{group}/receiving-upi/{person} returns the active peer address or empty string. GET /settlements returns personal history in payments. POST /{group}/settlements takes {id,receiverId,amountPaise} with a stable UUID per declaration. POST /{group}/settlements/{id} takes {status,reason} with CONFIRMED, REJECTED (reason required) or CANCELLED. Identical retries return current status. Conflicts return 409.

@@ -99,3 +99,8 @@ Phase 9 should address these Phase 4 UI issues observed in the Flutter source.
 - Bill dates in history and details display raw ISO strings. Review local date formatting.
 - Form errors appear above the whole bill form without field-level guidance. Check visibility after scrolling to the split preview with the keyboard open.
 - Participant selection and split preview share a long bill form. Compare with the dedicated split design before deciding whether to separate them.
+
+## Phase 6 implementation evidence
+Stitch project 5957279063089892051. See screenshots/phase6 for 390 × 884 Flutter widget captures with mock data. Files overview, options, handoff, sent, receipt and reject correspond to the six settlement rows above excluding Individual Balance Details. Receipt includes a pre-confirmation review in addition to the Stitch success dialog. Partial amount entry, inline QR fallback and a separate Details tab preserve ledger and group functionality. These adaptations await visual review.
+
+Phase 9 polish includes the nested app bars in group tabs, compact history timestamps, overview navigation parity and dialog spacing with large text. Verify app chooser, return and fallback on Android before release.
