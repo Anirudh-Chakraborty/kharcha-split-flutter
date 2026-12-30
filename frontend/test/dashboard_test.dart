@@ -1,3 +1,7 @@
+import "dart:io";
+
+import "package:flutter/services.dart";
+
 import 'dart:async';
 import 'dart:convert';
 
@@ -28,6 +32,12 @@ void main() {
     addTearDown(t.view.reset);
     final client = MockClient((r) async {
       if (r.url.path.endsWith('/me')) return http.Response(profile, 200);
+      if (r.url.path == "/api/inbox") {
+        return http.Response(
+          jsonEncode({"events": [], "pushEnabled": false}),
+          200,
+        );
+      }
       expect(r.url.path, anyOf('/api/dashboard', '/api/groups/g'));
       expect(r.headers['Authorization'], 'Bearer a');
       return handler(r);
@@ -41,6 +51,104 @@ void main() {
     await t.pump();
   }
 
+  testWidgets('Phase 7 filters, read state and profile', (t) async {
+    t.view.physicalSize = const Size(390, 884);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    const fonts = String.fromEnvironment('SCREEN_FONTS');
+    if (fonts.isNotEmpty) {
+      await t.runAsync(() async {
+        for (final entry in {
+          'Roboto': 'Roboto-Regular.ttf',
+          'MaterialIcons': 'MaterialIcons-Regular.otf',
+        }.entries) {
+          final loader = FontLoader(entry.key);
+          loader.addFont(
+            File('$fonts/${entry.value}')
+                .readAsBytes()
+                .then((v) => ByteData.sublistView(v)),
+          );
+          await loader.load();
+        }
+      });
+    }
+    var seen = false;
+    final client = MockClient((r) async {
+      expect(r.headers['Authorization'], 'Bearer a');
+      switch (r.url.path) {
+        case '/api/auth/me':
+          return http.Response(profile, 200);
+        case '/api/dashboard':
+          return http.Response(empty, 200);
+        case '/api/inbox/1/read':
+          seen = jsonDecode(r.body)['seen'];
+          return http.Response('{}', 200);
+        case '/api/inbox':
+          return http.Response(
+            jsonEncode({
+              'pushEnabled': false,
+              'events': [
+                {
+                  'id': '1',
+                  'kind': 'Bill edited',
+                  'actor': 'Asha',
+                  'groupName': 'Flatmates',
+                  'amountPaise': 148050,
+                  'occurredAt': '2026-12-29T12:30:00Z',
+                  'seen': seen,
+                },
+                {
+                  'id': '2',
+                  'kind': 'Settlement confirmed',
+                  'actor': 'Sam Green',
+                  'groupName': 'Flatmates',
+                  'amountPaise': 60000,
+                  'occurredAt': '2026-12-28T12:30:00Z',
+                  'seen': true,
+                },
+              ],
+            }),
+            200,
+          );
+        default:
+          throw StateError('Unexpected endpoint');
+      }
+    });
+    await t.pumpWidget(
+      RepaintBoundary(
+        key: const Key('screen'),
+        child: Kharcha(
+          AuthState(AuthRepository(Api(client), const FlutterSecureStorage())),
+        ),
+      ),
+    );
+    await t.pump(const Duration(seconds: 1));
+    await t.pumpAndSettle();
+    Future<void> capture(String tab) async {
+      await t.tap(find.text(tab).last);
+      await t.pumpAndSettle();
+      if (fonts.isNotEmpty) {
+        await expectLater(
+          find.byKey(const Key('screen')),
+          matchesGoldenFile('../../design/screenshots/phase7-$tab.png'),
+        );
+      }
+    }
+
+    await capture('Activity');
+    expect(find.textContaining('₹1,480.50'), findsOneWidget);
+    await t.tap(find.text('Unread'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('Settlement confirmed'), findsNothing);
+    await t.ensureVisible(find.byTooltip('Mark read'));
+    await t.tap(find.byTooltip('Mark read'));
+    await t.pumpAndSettle();
+    expect(seen, isTrue);
+    expect(find.text("Could not save. Try again."), findsNothing);
+    expect(find.text('No activity here yet.'), findsOneWidget);
+    await capture('Profile');
+    expect(find.text('Push notifications'), findsOneWidget);
+  });
   test('exact Indian currency', () {
     expect(rupees(-123456789), '−₹12,34,567.89');
     expect(rupees(1), '₹0.01');

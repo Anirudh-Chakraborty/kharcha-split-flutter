@@ -79,9 +79,12 @@ class BillTests {
         bills.write(owner,group,id,null,two);
         assertFalse(dashboard.blocksExit(b,group));
         assertTrue(bills.read(owner,group,null).isEmpty());
+        assertEquals(3,notifications.events(b).stream().filter(e -> e.kind().startsWith("Bill")).count());
         assertEquals(3,db.queryForObject("SELECT count(*) FROM bill_revision WHERE bill_id=?",Integer.class,id));
     }
     @Autowired SettlementService payments;
+    @Autowired InboxService inbox;
+    @Autowired InboxRepository notifications;
 
     @Test void repayments() throws Exception {
         UUID a=UUID.randomUUID(), b=UUID.randomUUID(), id=UUID.randomUUID();
@@ -91,6 +94,22 @@ class BillTests {
         var zero=LongNode.valueOf(0);
         bills.write(owner,group,null,new BillInput(id,zero,LongNode.valueOf(101),"Tea",LocalDate.now(),a,
             null,null,null,"EQUAL",List.of(part(b,1))),zero);
+        var event=notifications.events(b).stream().filter(e -> e.kind().equals("Bill created")).findFirst().orElseThrow();
+        assertEquals(101L,event.amountPaise());
+        assertFalse(event.seen());
+        assertThrows(GroupService.Denied.class,()->inbox.read(owner,event.id(),true));
+        inbox.read(other,event.id(),true);
+        assertTrue(notifications.events(b).stream().allMatch(InboxRepository.Event::seen));
+        inbox.remind(owner,group,b);
+        assertEquals(429,assertThrows(GroupService.Denied.class,()->inbox.remind(owner,group,b)).status);
+        assertThrows(GroupService.Denied.class,()->inbox.remind(other,group,a));
+        var device=new Device(UUID.randomUUID().toString(),UUID.randomUUID());
+        assertThrows(GroupService.Denied.class,()->inbox.register(other,device));
+        inbox.profile(other,new Preferences("Other",true));
+        inbox.register(other,device);
+        inbox.profile(owner,new Preferences("Owner",true));
+        inbox.register(owner,new Device(device.token(),UUID.randomUUID()));
+        assertEquals(a,db.queryForObject("SELECT user_id FROM device_token WHERE token=?",UUID.class,device.token()));
         var partial=new Declaration(UUID.randomUUID(),a,LongNode.valueOf(51));
         var rest=new Declaration(UUID.randomUUID(),a,LongNode.valueOf(50));
         var confirm=new Decision("CONFIRMED",null);
@@ -103,6 +122,7 @@ class BillTests {
         assertThrows(GroupService.Denied.class,()->payments.decide(other,group,partial.id(),confirm));
         assertThrows(GroupService.Denied.class,()->payments.decide(other,group,partial.id(),reject));
         assertThrows(GroupService.Denied.class,()->payments.decide(owner,group,partial.id(),cancel));
+        assertEquals(1,notifications.events(a).stream().filter(e -> e.kind().equals("Settlement pending")).count());
         var pool=Executors.newFixedThreadPool(2);
         try {
             Callable<String> action=()->payments.decide(owner,group,partial.id(),confirm);

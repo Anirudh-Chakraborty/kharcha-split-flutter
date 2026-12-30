@@ -104,3 +104,6 @@ Phase 9 should address these Phase 4 UI issues observed in the Flutter source.
 Stitch project 5957279063089892051. See screenshots/phase6 for 390 × 884 Flutter widget captures with mock data. Files overview, options, handoff, sent, receipt and reject correspond to the six settlement rows above excluding Individual Balance Details. Receipt includes a pre-confirmation review in addition to the Stitch success dialog. Partial amount entry, inline QR fallback and a separate Details tab preserve ledger and group functionality. These adaptations await visual review.
 
 Phase 9 polish includes the nested app bars in group tabs, compact history timestamps, overview navigation parity and dialog spacing with large text. Verify app chooser, return and fallback on Android before release.
+
+### Phase 7 review
+Stitch 5957279063089892051, Activity node_12087676546187724023 and Profile node_5890033547523392864. The 390 × 884 phase7 PNGs are Flutter fixture renders. Filter chips, unread toggles, reminder confirmation, name editor, notification permission and error states are implementation choices pending visual review. The existing settlement review dialog remains the action surface.

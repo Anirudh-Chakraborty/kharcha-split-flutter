@@ -81,4 +81,13 @@ public class DashboardRepository {
             ORDER BY s.created_at DESC, s.id
             """).param("actor", actor).query(Pending.class).list();
     }
+    public long remindable(UUID actor, UUID group, UUID payer) {
+        long due = debts(actor).stream().filter(d -> group.equals(d.groupId()) && payer.equals(d.personId()))
+            .mapToLong(Debt::amountPaise).findFirst().orElse(0);
+        if (due <= 0) return 0;
+        for (var p : pending(actor))
+            if (p.incoming() && group.equals(p.groupId()) && payer.equals(p.personId()))
+                due = Math.subtractExact(due,p.amountPaise());
+        return due;
+    }
 }

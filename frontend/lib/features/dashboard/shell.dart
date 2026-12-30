@@ -1,3 +1,4 @@
+import "../activity/inbox.dart";
 import 'payments.dart';
 import 'balances.dart';
 import '../bills/view.dart';
@@ -31,10 +32,34 @@ class DashboardShell extends StatefulWidget {
   State<DashboardShell> createState() => _DashboardShellState();
 }
 
-class _DashboardShellState extends State<DashboardShell> {
+class _DashboardShellState extends State<DashboardShell>
+    with WidgetsBindingObserver {
+  Future<void> syncPush() async {
+    try {
+      await InboxRepository(widget.auth).syncDevice();
+    } catch (_) {}
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      syncPush();
+      if (tab == TabPage.activity) reload();
+    }
+  }
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    syncPush();
+    pushChannel.setMethodCallHandler((call) async {
+      if (call.method == "refresh") {
+        await syncPush();
+      } else if (mounted) {
+        reload();
+      }
+    });
     ledgerChanges.addListener(reload);
     invitations.setMethodCallHandler((call) async {
       if (call.method == 'open' && mounted) {
@@ -57,6 +82,8 @@ class _DashboardShellState extends State<DashboardShell> {
   void dispose() {
     invitations.setMethodCallHandler(null);
     ledgerChanges.removeListener(reload);
+    WidgetsBinding.instance.removeObserver(this);
+    pushChannel.setMethodCallHandler(null);
     super.dispose();
   }
 
@@ -159,18 +186,13 @@ class _DashboardShellState extends State<DashboardShell> {
                       if (page == TabPage.profile)
                         list(page, [
                           section('Profile'),
+                          if (tab == TabPage.profile)
+                            InboxPanel(auth, profile: true),
                           ListTile(
                             title: const Text('Receiving UPI ID'),
                             trailing: const Icon(Icons.edit),
                             onTap: () =>
                                 editUpi(context, DashboardRepository(auth)),
-                          ),
-                          Panel(
-                            ListTile(
-                              leading: const Icon(Icons.person, color: pine),
-                              title: Text(auth.name!),
-                              subtitle: Text(auth.repo.email ?? ''),
-                            ),
                           ),
                           section('Preferences'),
                           const Panel(
@@ -411,6 +433,11 @@ class _DashboardShellState extends State<DashboardShell> {
         ),
         section('Pending Confirmations'),
         ...rows(data.pending, 'No pending payments.'),
+        if (tab == TabPage.activity)
+          InboxPanel(
+            widget.auth,
+            debts: data.debts.where((d) => d.amount > 0).toList(),
+          ),
       ],
       TabPage.profile => [],
     };

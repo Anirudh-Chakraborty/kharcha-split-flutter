@@ -21,6 +21,13 @@ class AuthState extends ChangeNotifier {
   Screen screen = Screen.splash;
   bool busy = false;
   String? message, name;
+  void rename(String value) {
+    if (screen == Screen.account) {
+      name = value;
+      notifyListeners();
+    }
+  }
+
   void go(Screen next) {
     if (busy || next == Screen.account) return;
     screen = next;

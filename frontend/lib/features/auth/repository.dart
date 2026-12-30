@@ -1,3 +1,7 @@
+import "dart:io" show Platform;
+
+import "package:flutter/services.dart";
+
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -109,6 +113,7 @@ class AuthRepository {
 
   Future<String> authenticate(String action, Data fields) async {
     final data = await api.call(action, body: fields);
+    if (action != "refresh") await clearPush();
     email = data['user']['email'] as String?;
     final name = data['user']['fullName'] as String;
     await storage.write(
@@ -138,12 +143,25 @@ class AuthRepository {
       } on Failure catch (error) {
         if (error.status != 401) rethrow;
         await storage.delete(key: key);
+        await clearPush();
         throw const Failure(401, 'Session expired. Please sign in again.');
       }
     }
   }
 
+  Future<void> clearPush() async {
+    if (!Platform.isAndroid) return;
+    try {
+      await const MethodChannel("kharcha/push").invokeMethod<void>("clear");
+    } on PlatformException {
+      return;
+    } on MissingPluginException {
+      return;
+    }
+  }
+
   Future<bool> logout() async {
+    await clearPush();
     email = null;
     final raw = await storage.read(key: key);
     await storage.delete(key: key);

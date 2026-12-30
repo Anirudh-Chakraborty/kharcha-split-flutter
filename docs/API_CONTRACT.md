@@ -52,3 +52,6 @@ Authenticated GET /api/balances and /api/groups/{groupId}/balances return the da
 
 ## Phase 6
 Authenticated under /api/groups. GET and POST /receiving-upi use {upiId}. GET /{group}/receiving-upi/{person} returns the active peer address or empty string. GET /settlements returns personal history in payments. POST /{group}/settlements takes {id,receiverId,amountPaise} with a stable UUID per declaration. POST /{group}/settlements/{id} takes {status,reason} with CONFIRMED, REJECTED (reason required) or CANCELLED. Identical retries return current status. Conflicts return 409.
+
+## Phase 7
+Authenticated /api/inbox GET returns events (id, actor, groupName, kind, amountPaise, occurredAt, seen) and pushEnabled for the session owner. POST /{id}/read takes {seen}, /profile takes {fullName,pushEnabled}, /device takes {token,binding} with an opaque device binding UUID. POST /{group}/remind/{payer} checks current unreserved debt and a 24-hour cooldown per directed pair and group (429). Writes return {}. Sign-out revokes registrations. Existing UPI and payment decision endpoints remain unchanged.
