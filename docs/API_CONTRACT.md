@@ -55,3 +55,6 @@ Authenticated under /api/groups. GET and POST /receiving-upi use {upiId}. GET /{
 
 ## Phase 7
 Authenticated /api/inbox GET returns events (id, actor, groupName, kind, amountPaise, occurredAt, seen) and pushEnabled for the session owner. POST /{id}/read takes {seen}, /profile takes {fullName,pushEnabled}, /device takes {token,binding} with an opaque device binding UUID. POST /{group}/remind/{payer} checks current unreserved debt and a 24-hour cooldown per directed pair and group (429). Writes return {}. Sign-out revokes registrations. Existing UPI and payment decision endpoints remain unchanged.
+
+## Phase 8
+POST /api/groups/{group}/bills/sync takes the Phase 4 create body with its UUID as persistent key. Returns 200 {id} on commit or matching replay by the same active creator in the same group, including after subsequent edits or soft deletion. Changed input or other key collision returns 409. Existing validation and access errors apply.

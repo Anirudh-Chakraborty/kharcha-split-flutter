@@ -1,3 +1,9 @@
+import '../auth/repository.dart';
+
+import 'dart:async';
+import 'dart:convert';
+
+import '../offline/view.dart';
 import "../activity/inbox.dart";
 import 'payments.dart';
 import 'balances.dart';
@@ -34,6 +40,75 @@ class DashboardShell extends StatefulWidget {
 
 class _DashboardShellState extends State<DashboardShell>
     with WidgetsBindingObserver {
+  Timer? timer;
+  bool cached = false;
+  int generation = 0;
+  Future<void> flush() async {
+    final box = widget.auth.repo.outbox;
+    if (box == null || widget.auth.busy) return;
+    final changed = await box.sync();
+    if (mounted &&
+        box.active &&
+        (changed ||
+            cached ||
+            box.items.values.any(
+              (r) => r['error'] == 'Refresh your session.',
+            ))) {
+      reload();
+    }
+  }
+
+  Future<Dashboard> load() async {
+    final serial = ++generation;
+    final auth = widget.auth;
+    final box = auth.repo.outbox;
+    if (box == null) return DashboardRepository(auth).load();
+    final key = 'dashboard.${box.owner}';
+    final channel = pushChannel;
+    Map<String, dynamic> data;
+    try {
+      data = await DashboardRepository(auth).fetchDashboard();
+    } catch (e) {
+      if (!box.active || e is Failure && e.status < 500) rethrow;
+      if (mounted && serial == generation) {
+        cached = true;
+        try {
+          await channel.invokeMethod('stale');
+        } on PlatformException {
+          // Widget unavailable.
+        } on MissingPluginException {
+          /* No native host. */
+        }
+      }
+      final raw = await auth.repo.storage.read(key: key);
+      if (raw == null) rethrow;
+      return Dashboard(jsonDecode(raw));
+    }
+    final result = Dashboard(data);
+    if (mounted && box.active && serial == generation) {
+      cached = false;
+      try {
+        await channel.invokeMethod('balances', [
+          rupees(result.owed),
+          rupees(result.owe),
+          rupees(result.net),
+        ]);
+      } on PlatformException {
+        // Widget unavailable.
+      } on MissingPluginException {
+        /* No native host. */
+      }
+      await auth.repo.storage.write(key: key, value: jsonEncode(data));
+      for (final id in result.groups.keys) {
+        if (!mounted || !box.active || serial != generation) break;
+        unawaited(
+          GroupRepository(auth).details(id).then<void>((_) {}, onError: (_) {}),
+        );
+      }
+    }
+    return result;
+  }
+
   Future<void> syncPush() async {
     try {
       await InboxRepository(widget.auth).syncDevice();
@@ -44,7 +119,8 @@ class _DashboardShellState extends State<DashboardShell>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       syncPush();
-      if (tab == TabPage.activity) reload();
+      flush();
+      if (tab == TabPage.activity || widget.auth.repo.outbox != null) reload();
     }
   }
 
@@ -52,8 +128,17 @@ class _DashboardShellState extends State<DashboardShell>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    if (widget.auth.repo.outbox != null) {
+      flush();
+      timer = Timer.periodic(const Duration(seconds: 25), (_) => flush());
+    }
     syncPush();
     pushChannel.setMethodCallHandler((call) async {
+      if (call.method == "add" && mounted) {
+        Navigator.of(context).popUntil((route) => route.isFirst);
+        go(TabPage.add);
+        return;
+      }
       if (call.method == "refresh") {
         await syncPush();
       } else if (mounted) {
@@ -71,6 +156,9 @@ class _DashboardShellState extends State<DashboardShell>
 
   Future<void> initialInvite() async {
     try {
+      if (await pushChannel.invokeMethod<bool>('adding') == true && mounted) {
+        go(TabPage.add);
+      }
       final link = await invitations.invokeMethod<String>('initial');
       if (mounted && link != null) openGroup(link: link);
     } on MissingPluginException {
@@ -80,6 +168,7 @@ class _DashboardShellState extends State<DashboardShell>
 
   @override
   void dispose() {
+    timer?.cancel();
     invitations.setMethodCallHandler(null);
     ledgerChanges.removeListener(reload);
     WidgetsBinding.instance.removeObserver(this);
@@ -104,7 +193,7 @@ class _DashboardShellState extends State<DashboardShell>
   }
 
   TabPage tab = TabPage.home;
-  late Future<Dashboard> future = DashboardRepository(widget.auth).load();
+  late Future<Dashboard> future = load();
   String query = '';
   String? selected;
 
@@ -136,7 +225,7 @@ class _DashboardShellState extends State<DashboardShell>
 
   void go(TabPage next) => setState(() => tab = next);
   void reload() => setState(() {
-    future = DashboardRepository(widget.auth).load();
+    future = load();
     selected = null;
   });
 
@@ -186,6 +275,42 @@ class _DashboardShellState extends State<DashboardShell>
                       if (page == TabPage.profile)
                         list(page, [
                           section('Profile'),
+                          if (auth.repo.outbox case final box?) ...[
+                            ListTile(
+                              leading: const Icon(Icons.cloud_sync),
+                              title: const Text('Offline Bill Queue'),
+                              onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => QueuePage(box, () {
+                                    if (mounted) reload();
+                                  }),
+                                ),
+                              ),
+                            ),
+                            ListTile(
+                              leading: const Icon(Icons.widgets),
+                              title: const Text('Add widget'),
+                              subtitle: const Text(
+                                'Anyone who sees your home screen can see cached balances.',
+                              ),
+                              onTap: () async {
+                                if (await pushChannel.invokeMethod<bool>(
+                                          'pin',
+                                        ) !=
+                                        true &&
+                                    context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text(
+                                        'Use the launcher widget picker to add Kharcha.',
+                                      ),
+                                    ),
+                                  );
+                                }
+                              },
+                            ),
+                          ],
                           if (tab == TabPage.profile)
                             InboxPanel(auth, profile: true),
                           ListTile(
@@ -233,7 +358,18 @@ class _DashboardShellState extends State<DashboardShell>
                           ),
                         )
                       else
-                        list(page, content(page, data)),
+                        list(page, [
+                          if (cached)
+                            ListTile(
+                              title: const Text('Offline · Cached balances'),
+                              trailing: IconButton(
+                                onPressed: reload,
+                                tooltip: 'Refresh',
+                                icon: const Icon(Icons.refresh),
+                              ),
+                            ),
+                          ...content(page, data),
+                        ]),
                   ],
                 ),
               ),

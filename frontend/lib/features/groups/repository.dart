@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import '../auth/repository.dart';
 import '../auth/state.dart';
 
@@ -53,7 +55,31 @@ class GroupRepository {
     }
   }
 
-  Future<Group> details(String id) async => Group(await _request('/$id'));
+  Future<Group> details(String id) async {
+    final box = auth.repo.outbox;
+    final key = 'members.${box?.owner}.$id';
+    Data data;
+    try {
+      data = await _request('/$id');
+    } catch (e) {
+      if (box == null || !box.active || e is Failure) rethrow;
+      final raw = await auth.repo.storage.read(key: key);
+      if (raw == null) rethrow;
+      return Group(jsonDecode(raw));
+    }
+    if (box != null && box.active) {
+      await auth.repo.storage.write(
+        key: key,
+        value: jsonEncode(
+          {...data}
+            ..remove('code')
+            ..remove('link'),
+        ),
+      );
+    }
+    return Group(data);
+  }
+
   Future<Group> create(String name) async =>
       Group(await _request('', {'name': name}));
   Future<Preview> preview(String input) async {

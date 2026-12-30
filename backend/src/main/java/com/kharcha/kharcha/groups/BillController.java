@@ -33,6 +33,12 @@ class BillController {
     Object one(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID group, @PathVariable UUID id) {
         return service.read(jwt, group, id).get(0);
     }
+    @PostMapping("/sync")
+    Object sync(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID group,
+                @Valid @RequestBody BillInput input) {
+        return service.sync(jwt, group, input);
+    }
+
     @PostMapping
     Object create(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID group, @Valid @RequestBody BillInput input) {
         return service.write(jwt, group, null, input, input.version());

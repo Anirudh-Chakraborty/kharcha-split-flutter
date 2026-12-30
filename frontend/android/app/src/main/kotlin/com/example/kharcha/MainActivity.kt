@@ -34,6 +34,7 @@ class MainActivity : FlutterActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        if (intent.action == BalanceWidget.ADD) pushChannel?.invokeMethod("add", null)
         invite(intent)?.let { invitations?.invokeMethod("open", it) }
     }
 
@@ -49,6 +50,30 @@ class MainActivity : FlutterActivity() {
         LedgerMessages.channel = java.lang.ref.WeakReference(push)
         push.setMethodCallHandler { call, result ->
             when (call.method) {
+                "adding" -> {
+                    result.success(intent.action == BalanceWidget.ADD)
+                    if (intent.action == BalanceWidget.ADD) intent.action = Intent.ACTION_MAIN
+                }
+                "pin" -> {
+                    val manager = android.appwidget.AppWidgetManager.getInstance(this)
+                    result.success(android.os.Build.VERSION.SDK_INT >= 26 && manager.isRequestPinAppWidgetSupported &&
+                        manager.requestPinAppWidget(android.content.ComponentName(this, BalanceWidget::class.java), null, null))
+                }
+                "balances", "stale", "clearBalances" -> {
+                    val edit = getSharedPreferences("balances", 0).edit()
+                    when (call.method) {
+                        "balances" -> {
+                            val values = call.arguments as List<*>
+                            edit.putString("summary", "You’re owed  ${values[0]}\nYou owe  ${values[1]}\nNet  ${values[2]}")
+                                .putLong("updated", System.currentTimeMillis()).putBoolean("stale", false)
+                        }
+                        "stale" -> edit.putBoolean("stale", true)
+                        else -> edit.clear()
+                    }
+                    edit.apply()
+                    BalanceWidget.render(this)
+                    result.success(null)
+                }
                 "clear" -> {
                     permissionReply?.error("CANCELLED", null, null)
                     permissionReply = null

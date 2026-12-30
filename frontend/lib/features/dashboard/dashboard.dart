@@ -41,6 +41,7 @@ class DashboardRepository {
   final AuthState auth;
   DashboardRepository(this.auth);
 
+  Future<Data> fetchDashboard() => _get('../dashboard');
   Future<Dashboard> load() async => Dashboard(await _get('../dashboard'));
 
   Future<Dashboard> balances(String? group) async => Dashboard(

@@ -45,6 +45,27 @@ class BillTests {
         assertThrows(GroupService.Denied.class,()->BillService.split(1,true,List.of(part(a,1),part(a,1))));
     }
 
+    @Test void offlineReplay() throws Exception {
+        UUID a = UUID.randomUUID(), b = UUID.randomUUID(), id = UUID.randomUUID();
+        Jwt owner = account(a), other = account(b);
+        UUID group = groups.create(owner,"Offline").groupId();
+        var input = new BillInput(id,LongNode.valueOf(0),LongNode.valueOf(101),"Test",LocalDate.now(),a,
+            null,null,null,"EQUAL",List.of(part(b,1)));
+        assertEquals(400,assertThrows(GroupService.Denied.class,()->bills.sync(owner,group,input)).status);
+        assertEquals(403,assertThrows(GroupService.Denied.class,()->bills.sync(other,group,input)).status);
+        members.add(group,b);
+        var pool = Executors.newFixedThreadPool(2);
+        try {
+            Callable<UUID> send = () -> bills.sync(owner,group,input).get("id");
+            for (var result : pool.invokeAll(List.of(send,send))) assertEquals(id,result.get());
+        } finally { pool.shutdownNow(); }
+        assertEquals(1,bills.read(owner,group,null).size());
+        assertEquals(409,assertThrows(GroupService.Denied.class,()->bills.sync(other,group,input)).status);
+        var changed = new BillInput(id,LongNode.valueOf(0),LongNode.valueOf(102),"Test",LocalDate.now(),a,
+            null,null,null,"EQUAL",List.of(part(b,1)));
+        assertEquals(409,assertThrows(GroupService.Denied.class,()->bills.sync(owner,group,changed)).status);
+    }
+
     @Test void lifecycle() throws Exception {
         UUID a = UUID.randomUUID(), b = UUID.randomUUID(), id = UUID.randomUUID();
         Jwt owner = account(a), other = account(b);

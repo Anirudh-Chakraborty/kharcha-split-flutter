@@ -107,3 +107,12 @@ Phase 9 polish includes the nested app bars in group tabs, compact history times
 
 ### Phase 7 review
 Stitch 5957279063089892051, Activity node_12087676546187724023 and Profile node_5890033547523392864. The 390 × 884 phase7 PNGs are Flutter fixture renders. Filter chips, unread toggles, reminder confirmation, name editor, notification permission and error states are implementation choices pending visual review. The existing settlement review dialog remains the action surface.
+
+## Phase 8 implementation evidence
+
+Read-only inspection of Stitch 5957279063089892051, both 390 × 884 references.
+
+- Profile → Offline Bill Queue (node_13880603045097829965) uses a summary, device storage notice, status cards, amounts, discard confirmation, retry and retry all. Syncing and synchronized labels extend the pending and error reference. Bill date replaces queue age. No live network badge.
+- Profile → Add widget (node_1998802027748491714) presents a visibility warning and Android pin request. The native launcher renders the balance summary and shortcuts. The launcher supplies placement preview. Net, update time, stale and empty states extend the reference. Android 16 launcher placement verified at 4 × 3.
+
+These adaptations await visual review. No pixel comparison or large-text device verification was performed.

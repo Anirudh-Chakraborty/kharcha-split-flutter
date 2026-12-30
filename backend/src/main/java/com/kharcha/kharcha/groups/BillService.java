@@ -67,6 +67,20 @@ class BillService {
         return shares;
     }
 
+    Map<String,UUID> sync(Jwt jwt, UUID group, BillInput input) {
+        UUID actor = auth.me(jwt).id();
+        groups.lock(group).orElseThrow(() -> denied(403, "FORBIDDEN"));
+        if (groups.nameForMember(group, actor).isEmpty()) throw denied(403, "FORBIDDEN");
+        var replay = bills.replay(group, actor, input);
+        if (replay.isEmpty()) {
+            write(jwt, group, null, input, input.version());
+            bills.remember(input);
+        } else if (!replay.get()) {
+            throw denied(409, "KEY_CONFLICT");
+        }
+        return Map.of("id", input.id());
+    }
+
     Object write(Jwt jwt, UUID group, UUID path, BillInput input, JsonNode version) {
         UUID actor = auth.me(jwt).id();
         groups.lock(group).orElseThrow(() -> denied(403,"FORBIDDEN"));

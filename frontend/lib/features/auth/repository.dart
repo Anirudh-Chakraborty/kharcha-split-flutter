@@ -1,3 +1,5 @@
+import '../offline/outbox.dart';
+
 import "dart:io" show Platform;
 
 import "package:flutter/services.dart";
@@ -83,11 +85,20 @@ class AuthRepository {
   AuthRepository(this.api, this.storage);
   static const key = 'kharcha.session';
 
+  Outbox? outbox;
+  void bind(String? id) {
+    if (outbox?.owner != id) outbox = id == null ? null : Outbox(this, id);
+  }
+
   String? email;
   Future<Data> authenticatedGet(String path) => authenticated(path);
-  Future<Data> authenticated(String path, {Data? body}) async {
+  Future<Data> authenticated(String path, {Data? body, String? owner}) async {
     final raw = await storage.read(key: key);
     if (raw == null) throw const Failure(401, 'Session expired.');
+    if (owner != null &&
+        (outbox?.owner != owner || jsonDecode(raw)['user']?['id'] != owner)) {
+      throw const Failure(401, "Account changed");
+    }
     return api.call(path, body: body, access: jsonDecode(raw)['access']);
   }
 
@@ -119,10 +130,12 @@ class AuthRepository {
     await storage.write(
       key: key,
       value: jsonEncode({
+        'user': data['user'],
         'access': data['accessToken'],
         'refresh': data['refreshToken'],
       }),
     );
+    bind(data['user']['id']);
     return name;
   }
 
@@ -132,6 +145,12 @@ class AuthRepository {
     final session = jsonDecode(raw);
     try {
       final user = await api.call('me', access: session['access']);
+      if (user['id'] != null) {
+        if (session['user']?['id'] != user['id']) await clearPush();
+        session['user'] = user;
+        await storage.write(key: key, value: jsonEncode(session));
+        bind(user['id']);
+      }
       email = user['email'] as String?;
       return user['fullName'] as String;
     } on Failure catch (e) {
@@ -146,12 +165,20 @@ class AuthRepository {
         await clearPush();
         throw const Failure(401, 'Session expired. Please sign in again.');
       }
+    } catch (_) {
+      if (session['user']?['id'] == null) rethrow;
+      bind(session['user']['id']);
+      email = session['user']['email'];
+      return session['user']['fullName'];
     }
   }
 
   Future<void> clearPush() async {
+    bind(null);
     if (!Platform.isAndroid) return;
     try {
+      await const MethodChannel("kharcha/push")
+          .invokeMethod<void>("clearBalances");
       await const MethodChannel("kharcha/push").invokeMethod<void>("clear");
     } on PlatformException {
       return;

@@ -22,3 +22,5 @@ Phase 6 adds nullable app_user.receiving_upi in V4. Settlement writes lock ledge
 
 ## V5 activity
 Publish membership, revision and settlement history inside the source transaction. Uniqueness on recipient and event key deduplicates replays. Existing events are marked read without push. Active membership gates inbox reads. Reminder inserts share the group lock with financial writes and use unreserved integer paise. The queued partial index supports claiming batches without blocking other workers. A claim consumes the push attempt, so a network outage or process failure can lose the push while retaining Activity.
+
+V6 adds nullable shared_bill.sync_request for Phase 8. Existing rows remain null. Group locking serializes replays and the bill primary key prevents cross-group collisions. The original typed request is retained as private JSONB through edits and soft deletes. It is compared under the creator and group scope and never included in ledger responses.

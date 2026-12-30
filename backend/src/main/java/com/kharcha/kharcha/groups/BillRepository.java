@@ -17,6 +17,20 @@ class BillRepository {
         this.mapper = mapper;
     }
 
+    Optional<Boolean> replay(UUID group, UUID actor, BillInput input) {
+        return db.sql("""
+            SELECT coalesce(group_id = ? AND creator_id = ? AND sync_request = cast(? as jsonb), false)
+            FROM shared_bill WHERE id = ?
+            """).params(group, actor, mapper.writeValueAsString(input), input.id())
+            .query(Boolean.class).optional();
+    }
+
+    void remember(BillInput input) {
+        if (db.sql("UPDATE shared_bill SET sync_request = cast(? as jsonb) WHERE id = ?")
+                .params(mapper.writeValueAsString(input), input.id()).update() != 1)
+            throw new IllegalStateException("Missing bill");
+    }
+
     private static final String DETAIL = """
         SELECT jsonb_build_object('id',b.id,'creatorId',b.creator_id,'payerId',b.payer_id,
           'payerName',u.full_name,'version',b.version,'amountPaise',b.amount_paise,

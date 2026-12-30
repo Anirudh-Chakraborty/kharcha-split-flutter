@@ -86,7 +86,23 @@ class _BillsState extends State<Bills> {
       if (deleting) {
         await widget.repo.deleteBill(group.id, detail!);
       } else {
-        await widget.repo.saveBill(group.id, draft!.payload());
+        final body = draft!.payload();
+        final box = widget.repo.auth.repo.outbox;
+        if (body['version'] == 0 && box != null) {
+          await box.enqueue(group.id, group.name, body);
+          await box.sync();
+          if (mounted && box.items[body['id']]?['state'] != 'Synchronized') {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text(
+                  'Saved on device. Check Profile → Offline Bill Queue.',
+                ),
+              ),
+            );
+          }
+        } else {
+          await widget.repo.saveBill(group.id, body);
+        }
       }
       widget.refresh();
       if (!mounted) return;
