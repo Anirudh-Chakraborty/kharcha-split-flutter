@@ -37,3 +37,7 @@ Optional VERIFY_URL and RESET_URL must be trusted HTTPS landing pages without fr
 ## Before deployment
 
 Run `docker build -t kharcha-backend .` from backend on a Docker host. Smoke-test the image under a 512 MB limit and measure peak memory under load. Verify TLS and migration permissions against an isolated Neon branch, review existing schema history and confirm backup and restore readiness. Confirm the Render secret file and all nine settings. Test Google sign-in, both Brevo flows and FCM using controlled accounts. Review proxy rate limits before public traffic.
+
+### Android startup
+
+The splash screen checks anonymous GET /health before session validation. A 200 response containing OK indicates process liveness. Unready responses are polled every three seconds within a 120-second window. A connection failure can end the wait early. If unavailable, a cached profile opens offline, otherwise Retry starts a fresh window. This polling never replays writes.

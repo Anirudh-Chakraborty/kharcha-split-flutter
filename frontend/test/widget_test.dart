@@ -16,7 +16,15 @@ void main() {
   const stored = {'kharcha.session': '{"access":"expired","refresh":"old"}'};
   setUp(() => FlutterSecureStorage.setMockInitialValues({}));
   AuthState state(MockClientHandler handler) => AuthState(
-    AuthRepository(Api(MockClient(handler)), const FlutterSecureStorage()),
+    AuthRepository(
+      Api(
+        MockClient((r) async {
+          if (r.url.path == '/health') return http.Response('OK', 200);
+          return handler(r);
+        }),
+      ),
+      const FlutterSecureStorage(),
+    ),
   );
 
   test('expired access rotates then logout uses new token', () async {

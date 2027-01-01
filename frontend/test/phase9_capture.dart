@@ -99,6 +99,7 @@ void main() {
       ],
     };
     final client = MockClient((r) async {
+      if (r.url.path == '/health') return http.Response('OK', 200);
       final path = r.url.path.contains('receiving-upi')
           ? 'receiving-upi'
           : r.url.path.split('/').last;

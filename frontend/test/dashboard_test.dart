@@ -31,6 +31,7 @@ void main() {
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     final client = MockClient((r) async {
+      if (r.url.path == '/health') return http.Response('OK', 200);
       if (r.url.path.endsWith('/me')) return http.Response(profile, 200);
       if (r.url.path == "/api/inbox") {
         return http.Response(
@@ -74,6 +75,7 @@ void main() {
     }
     var seen = false;
     final client = MockClient((r) async {
+      if (r.url.path == '/health') return http.Response('OK', 200);
       expect(r.headers['Authorization'], 'Bearer a');
       switch (r.url.path) {
         case '/api/auth/me':

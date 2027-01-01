@@ -201,6 +201,11 @@ class _AuthViewState extends State<AuthView> with WidgetsBindingObserver {
                               const LinearProgressIndicator(
                                 semanticsLabel: 'Please wait',
                               ),
+                            if (splash && auth.busy)
+                              const Text(
+                                'Connecting to Kharcha servers…',
+                                textAlign: TextAlign.center,
+                              ),
                             if (auth.message != null)
                               Semantics(
                                 liveRegion: true,

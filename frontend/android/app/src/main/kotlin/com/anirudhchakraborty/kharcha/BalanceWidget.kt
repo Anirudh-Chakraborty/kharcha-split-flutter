@@ -1,4 +1,4 @@
-package com.example.kharcha
+package com.anirudhchakraborty.kharcha
 
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
@@ -16,7 +16,7 @@ class BalanceWidget : AppWidgetProvider() {
     }
 
     companion object {
-        const val ADD = "com.example.kharcha.ADD_BILL"
+        const val ADD = "com.anirudhchakraborty.kharcha.ADD_BILL"
 
         fun render(context: Context) {
             val prefs = context.getSharedPreferences("balances", 0)

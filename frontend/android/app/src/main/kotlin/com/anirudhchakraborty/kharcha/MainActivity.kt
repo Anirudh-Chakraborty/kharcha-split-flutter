@@ -1,4 +1,4 @@
-package com.example.kharcha
+package com.anirudhchakraborty.kharcha
 
 import android.content.Intent
 import io.flutter.embedding.android.FlutterActivity

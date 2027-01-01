@@ -1,3 +1,8 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
 import 'package:flutter/widgets.dart';
 
 import 'repository.dart';
@@ -57,7 +62,7 @@ class AuthState extends ChangeNotifier {
       switch (screen) {
         case Screen.splash:
         case Screen.account when fields['check'] == true:
-          name = await repo.restore();
+          name = await repo.restore(startup: screen == Screen.splash);
           screen = name == null ? Screen.welcome : Screen.account;
         case Screen.login:
           name = await repo.authenticate(screen.name, fields);
@@ -101,8 +106,15 @@ class AuthState extends ChangeNotifier {
       }
       if (e.status == 409 && fields['google'] == true) screen = Screen.link;
       message = e.message;
-    } catch (_) {
-      message = 'Unable to connect or access secure storage. Try again.';
+    } catch (error) {
+      message = switch (error) {
+        PlatformException() || MissingPluginException() =>
+          'Unable to access secure storage. Try again.',
+        IOException() ||
+        http.ClientException() ||
+        TimeoutException() => 'Check your network connection and try again.',
+        _ => 'Unable to complete the request. Try again.',
+      };
     } finally {
       busy = false;
       notifyListeners();

@@ -1,6 +1,8 @@
+import 'dart:async';
+
 import '../offline/outbox.dart';
 
-import "dart:io" show Platform;
+import "dart:io" show Platform, IOException;
 
 import "package:flutter/services.dart";
 
@@ -26,6 +28,44 @@ class Api {
     'API_BASE_URL',
     defaultValue: 'http://10.0.2.2:8080/api/auth',
   );
+  Future<void> wake() async {
+    final url = Uri.parse(base).resolve('/health');
+    if (!kDebugMode && url.scheme != 'https') {
+      throw const Failure(0, 'Configure a secure API URL.');
+    }
+    bool expired = false;
+    final abort = Completer<void>();
+    Future<void> poll() async {
+      while (!expired) {
+        final request = http.AbortableRequest(
+          'GET',
+          url,
+          abortTrigger: abort.future,
+        )..followRedirects = false;
+        try {
+          final response = await client
+              .send(request)
+              .then(http.Response.fromStream);
+          if (response.statusCode == 200 && response.body.trim() == 'OK') {
+            return;
+          }
+        } on TimeoutException {
+          // A gateway timeout can precede a successful wake.
+        }
+        if (!expired) await Future<void>.delayed(const Duration(seconds: 3));
+      }
+    }
+
+    await poll().timeout(
+      const Duration(seconds: 120),
+      onTimeout: () {
+        expired = true;
+        abort.complete();
+        throw const Failure(503, 'Kharcha servers are unavailable. Try again.');
+      },
+    );
+  }
+
   Future<Data> call(String path, {Data? body, String? access}) async {
     final url = Uri.parse('$base/$path');
     if (!kDebugMode && url.scheme != 'https') {
@@ -139,10 +179,35 @@ class AuthRepository {
     return name;
   }
 
-  Future<String?> restore() async {
-    final raw = await storage.read(key: key);
-    if (raw == null) return null;
-    final session = jsonDecode(raw);
+  Future<String?> restore({bool startup = false}) async {
+    Data? session;
+    try {
+      final raw = await storage.read(key: key);
+      if (raw != null) session = jsonDecode(raw) as Data;
+    } catch (_) {
+      throw const Failure(0, 'Unable to read secure storage. Try again.');
+    }
+    try {
+      if (startup) await api.wake();
+      if (session == null) return null;
+      return await _validate(session);
+    } catch (error) {
+      final unavailable =
+          error is http.ClientException ||
+          error is IOException ||
+          error is TimeoutException ||
+          (error is Failure && error.status >= 500);
+      final user = session?['user'];
+      if (!unavailable || user?['id'] == null || user['fullName'] is! String) {
+        rethrow;
+      }
+      bind(user['id']);
+      email = user['email'];
+      return user['fullName'];
+    }
+  }
+
+  Future<String> _validate(Data session) async {
     try {
       final user = await api.call('me', access: session['access']);
       if (user['id'] != null) {
@@ -165,11 +230,6 @@ class AuthRepository {
         await clearPush();
         throw const Failure(401, 'Session expired. Please sign in again.');
       }
-    } catch (_) {
-      if (session['user']?['id'] == null) rethrow;
-      bind(session['user']['id']);
-      email = session['user']['email'];
-      return session['user']['fullName'];
     }
   }
 

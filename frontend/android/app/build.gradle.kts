@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("com.google.gms.google-services")
@@ -5,8 +7,32 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+val signingFile = rootProject.file("key.properties")
+val credentials = Properties().apply {
+    if (signingFile.isFile) signingFile.inputStream().use { load(it) }
+}
+val releaseStore = credentials.getProperty("storeFile")?.let { File(it) }
+val checkReleaseSigning = tasks.register("checkReleaseSigning") {
+    val complete = listOf("storePassword", "keyAlias", "keyPassword").all {
+        !credentials.getProperty(it).isNullOrBlank()
+    }
+    val external = releaseStore?.run {
+        isAbsolute && isFile && !canonicalFile.toPath().startsWith(
+            rootProject.projectDir.parentFile.parentFile.canonicalFile.toPath()
+        )
+    } == true
+    doLast {
+        if (!complete || !external) {
+            throw GradleException("Configure android/key.properties with an absolute external keystore path, alias and passwords for release.")
+        }
+    }
+}
+
+tasks.matching { it.name == "preReleaseBuild" || it.name == "validateSigningRelease" }
+    .configureEach { dependsOn(checkReleaseSigning) }
+
 android {
-    namespace = "com.example.kharcha"
+    namespace = "com.anirudhchakraborty.kharcha"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -16,8 +42,7 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.kharcha"
+        applicationId = "com.anirudhchakraborty.kharcha"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -30,11 +55,18 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        create("release") {
+            storeFile = releaseStore
+            storePassword = credentials.getProperty("storePassword")
+            keyAlias = credentials.getProperty("keyAlias")
+            keyPassword = credentials.getProperty("keyPassword")
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 }

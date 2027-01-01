@@ -1,4 +1,4 @@
-package com.example.kharcha
+package com.anirudhchakraborty.kharcha
 
 import android.app.*
 import android.content.Context

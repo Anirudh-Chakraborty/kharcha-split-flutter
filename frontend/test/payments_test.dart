@@ -52,6 +52,7 @@ void main() {
     });
     final writes = <Data>[];
     final client = MockClient((r) async {
+      if (r.url.path == '/health') return http.Response('OK', 200);
       if (r.method == 'POST') {
         writes.add(jsonDecode(r.body));
         if (writes.length == 1) throw http.ClientException('lost response');
