@@ -77,7 +77,7 @@ class _AuthViewState extends State<AuthView> with WidgetsBindingObserver {
           'Reset your password',
           'If the account exists, check your email for a code valid for 15 minutes.',
         ),
-        _ => ('Kharcha', 'Hisab Kitab'),
+        _ => ('Kharcha', motto),
       };
       final splash = page == Screen.splash;
       return PopScope(
@@ -86,9 +86,10 @@ class _AuthViewState extends State<AuthView> with WidgetsBindingObserver {
           if (!didPop && form) auth.back();
         },
         child: Scaffold(
-          backgroundColor: splash ? pine : null,
+          backgroundColor: Colors.white,
           body: SafeArea(
-            child: Center(
+            child: Align(
+              alignment: splash ? Alignment.center : Alignment.topCenter,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 520),
                 child: SingleChildScrollView(
@@ -96,64 +97,100 @@ class _AuthViewState extends State<AuthView> with WidgetsBindingObserver {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 24,
-                        ),
-                        decoration: const BoxDecoration(
-                          color: pine,
-                          borderRadius: BorderRadius.vertical(
-                            bottom: Radius.circular(24),
+                      if (splash) ...[
+                        Center(child: logo(80)),
+                        const SizedBox(height: 16),
+                        const Text(
+                          'Kharcha',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontFamily: 'Manrope',
+                            fontSize: 28,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
-                        child: Column(
-                          crossAxisAlignment: form
-                              ? CrossAxisAlignment.start
-                              : CrossAxisAlignment.center,
-                          spacing: 12,
-                          children: [
-                            if (form)
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  IconButton.filled(
-                                    tooltip: 'Back',
-                                    onPressed: auth.busy ? null : auth.back,
-                                    icon: const Icon(Icons.arrow_back),
-                                  ),
-                                  logo(40),
-                                ],
-                              )
-                            else
-                              logo(splash ? 112 : 64),
-                            Text(
-                              title,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 30,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            Text(
-                              splash ? motto : subtitle,
-                              textAlign: form
-                                  ? TextAlign.start
-                                  : TextAlign.center,
-                              style: const TextStyle(
-                                color: Color(0xffe8f3ec),
-                                fontSize: 16,
-                              ),
-                            ),
-                            if (splash)
-                              const Text(
-                                'Calm group ledger',
-                                style: TextStyle(color: Colors.white70),
-                              ),
-                          ],
+                        const Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 56,
+                            vertical: 12,
+                          ),
+                          child: Text(motto, textAlign: TextAlign.center),
                         ),
-                      ),
+                        const Text(
+                          'Calm group ledger',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: pine, fontSize: 12),
+                        ),
+                      ] else
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 24,
+                          ),
+                          decoration: const BoxDecoration(
+                            color: pine,
+                            borderRadius: BorderRadius.vertical(
+                              bottom: Radius.circular(14),
+                            ),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            spacing: 16,
+                            children: [
+                              if (form)
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    IconButton.filled(
+                                      tooltip: 'Back',
+                                      onPressed: auth.busy ? null : auth.back,
+                                      style: IconButton.styleFrom(
+                                        backgroundColor: const Color(
+                                          0xff216b50,
+                                        ),
+                                      ),
+                                      icon: const Icon(Icons.arrow_back),
+                                    ),
+                                    logo(40),
+                                  ],
+                                )
+                              else
+                                Row(
+                                  children: [
+                                    logo(56),
+                                    const SizedBox(width: 12),
+                                    const Text(
+                                      'Kharcha',
+                                      style: TextStyle(
+                                        fontFamily: 'Manrope',
+                                        fontSize: 24,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              Text(
+                                form ? title : 'Shared expenses, settled without friction.',
+                                style: const TextStyle(
+                                  fontFamily: 'Manrope',
+                                  color: Colors.white,
+                                  fontSize: 28,
+                                  height: 1.22,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              Text(
+                                form ? subtitle : motto,
+                                style: const TextStyle(
+                                  color: Color(0xffe8f3ec),
+                                  height: 1.43,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       Padding(
                         padding: const EdgeInsets.all(16),
                         child: Column(
@@ -170,7 +207,7 @@ class _AuthViewState extends State<AuthView> with WidgetsBindingObserver {
                                 child: Text(
                                   auth.message!,
                                   style: TextStyle(
-                                    color: splash ? Colors.white : pine,
+                                    color: pine,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
@@ -181,15 +218,6 @@ class _AuthViewState extends State<AuthView> with WidgetsBindingObserver {
                                 child: const Text('Retry'),
                               ),
                             if (page == Screen.welcome) ...[
-                              const Text(
-                                'Shared expenses, settled without friction.',
-                                style: TextStyle(
-                                  fontSize: 26,
-                                  fontWeight: FontWeight.bold,
-                                  color: pine,
-                                ),
-                              ),
-                              const Text(motto),
                               for (final (icon, label, detail) in const [
                                 (
                                   Icons.receipt_long,
@@ -208,9 +236,9 @@ class _AuthViewState extends State<AuthView> with WidgetsBindingObserver {
                                 ),
                               ])
                                 ListTile(
-                                  tileColor: Colors.white,
+                                  tileColor: const Color(0xfff5f6f5),
                                   shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(16),
+                                    borderRadius: BorderRadius.circular(12),
                                   ),
                                   leading: CircleAvatar(
                                     backgroundColor: const Color(0xffe8f3ec),
@@ -247,7 +275,7 @@ class _AuthViewState extends State<AuthView> with WidgetsBindingObserver {
 Widget action(String label, VoidCallback? tap) => FilledButton.icon(
   style: FilledButton.styleFrom(
     minimumSize: const Size.fromHeight(54),
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
   ),
   onPressed: tap,
   icon: const Icon(Icons.arrow_forward),

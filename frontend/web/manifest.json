@@ -1,11 +1,11 @@
 {
-    "name": "kharcha",
-    "short_name": "kharcha",
+    "name": "Kharcha",
+    "short_name": "Kharcha",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#123D34",
+    "theme_color": "#123D34",
+    "description": "Split shared expenses and settle group balances with Kharcha.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

@@ -48,3 +48,7 @@ Read-only Stitch MCP HTML from project 5957279063089892051, all six Groups rows 
 - Members & Settings opens node_4009225988696317210. Back returns to details then the originating tab. Admin invitation actions and member exit have confirmation dialogs. Rename, removal and archival are outside scope. Loading, failures, link handling, and revoked states use existing controls pending review.
 
 Phase 5 implemented routes (prototype transitions unverified). Home Balances opens Consolidated Balances. The group toolbar opens Group Balances. Outstanding cards on Home and both lists open Individual Balance Details scoped to that group. Back returns to the source. Pending rows have no payment actions.
+
+## Phase 9 implemented transitions
+
+No prototype was supplied. These are local behavior for review. Configure split validates amount and description, then switches the same draft to participant selection. Back returns to the populated form. Profile → Add widget now opens Widgets before requesting launcher pinning. Balance direction filters change only outstanding rows. Group Expenses, Balances and Settle share the group header. See [comparison evidence](../docs/PHASE_9.md).

@@ -78,6 +78,7 @@ class _GroupViewState extends State<GroupView> {
       await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
+          scrollable: true,
           title: Text(title),
           content: Text(message),
           actions: [
@@ -88,7 +89,10 @@ class _GroupViewState extends State<GroupView> {
               ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: Text(action),
+              child: SizedBox(
+                width: cancel ? null : 240,
+                child: Text(action, textAlign: TextAlign.center),
+              ),
             ),
           ],
         ),
@@ -428,8 +432,8 @@ class _GroupViewState extends State<GroupView> {
                     Bills(widget.repo, g, () {
                       widget.refresh();
                       ledgerChanges.value++;
-                    }),
-                    balanceView(repo, g.id),
+                    }, embedded: true),
+                    balanceView(repo, g.id, embedded: true),
                     settlements(repo, g.id),
                   ],
                 );

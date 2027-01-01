@@ -1,3 +1,5 @@
+import '../../ledger_date.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../dashboard/dashboard.dart';
@@ -29,6 +31,7 @@ class QueuePage extends StatelessWidget {
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               const ListTile(
+                tileColor: Color(0xffe8f3ec),
                 leading: Icon(Icons.cloud_sync),
                 title: Text(
                   'Bills stay on this device until synced. Only confirmed bills affect balances.',
@@ -59,7 +62,9 @@ class QueuePage extends StatelessWidget {
                               r['body']['description'],
                               style: Theme.of(context).textTheme.titleMedium,
                             ),
-                            Text("${r['name']} · ${r['body']['date']}"),
+                            Text(
+                              "${r['name']} · ${ledgerDate(context, r['body']['date'])}",
+                            ),
                             Text(rupees(r['body']['amountPaise'])),
                             if (r['error'] != null) Text(r['error']),
                             if (state == 'Pending' || state == 'Failed')

@@ -1,3 +1,5 @@
+import '../../ledger_date.dart';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -54,6 +56,7 @@ Widget settlements(
   DashboardRepository repo, [
   String? group,
 ]) => BalancePage<(Dashboard, List)>(
+  embedded: group != null,
   title: 'Settlements',
   load: () => Payments(repo).overview(group),
   content: (result) {
@@ -87,15 +90,18 @@ Widget settlements(
             title: Text(
               r['incoming'] ? '${r["person"]} → You' : 'You → ${r["person"]}',
             ),
-            subtitle: Text(
-              [
-                r['groupName'],
-                rupees(r['amountPaise']),
-                r['status'],
-                r['createdAt'],
-                r['resolvedAt'],
-                r['reason'],
-              ].whereType<String>().join(' · '),
+            subtitle: Builder(
+              builder: (context) => Text(
+                [
+                  r['groupName'],
+                  rupees(r['amountPaise']),
+                  r['status'],
+                  'Sent ${ledgerDate(context, r["createdAt"])}',
+                  if (r['resolvedAt'] != null)
+                    'Updated ${ledgerDate(context, r["resolvedAt"])}',
+                  r['reason'],
+                ].whereType<String>().join(' · '),
+              ),
             ),
           ),
         ),
@@ -112,13 +118,17 @@ Future<T?> prompt<T>(
   context: c,
   builder: (d) => AlertDialog(
     scrollable: true,
+    insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
     title: Text(title),
     content: SizedBox(width: 300, child: content),
     actions: actions(d),
   ),
 );
-Widget choice(BuildContext d, String label, [Object? value]) =>
-    TextButton(onPressed: () => Navigator.pop(d, value), child: Text(label));
+Widget choice(BuildContext d, String label, [Object? value]) => switch (label) {
+  'Done' || 'Mark as paid' || 'Open UPI app' || 'Confirm receipt' =>
+    FilledButton(onPressed: () => Navigator.pop(d, value), child: Text(label)),
+  _ => TextButton(onPressed: () => Navigator.pop(d, value), child: Text(label)),
+};
 
 bool _paymentBusy = false;
 Future<void> guarded(BuildContext c, Future<void> Function() work) async {
@@ -401,6 +411,7 @@ class _RejectPaymentState extends State<RejectPayment> {
             onChanged: (v) => setState(() => note = v.trim()),
           ),
           FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: clay),
             onPressed:
                 selected == null || selected == 'Other reason' && note.isEmpty
                 ? null

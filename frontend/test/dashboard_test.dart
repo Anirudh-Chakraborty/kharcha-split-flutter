@@ -239,7 +239,22 @@ void main() {
       await t.tap(find.text('Trip'));
       await t.pumpAndSettle();
       expect(find.text('Amount (₹)'), findsOneWidget);
+      final configure = find.text('Configure split');
+      await t.ensureVisible(configure);
+      await t.tap(configure);
+      await t.pumpAndSettle();
+      expect(find.textContaining('Enter a positive amount'), findsOneWidget);
+      await t.enterText(find.byType(TextFormField).first, '100.01');
+      await t.enterText(find.byType(TextFormField).at(1), 'Dinner');
+      await t.ensureVisible(configure);
+      await t.pumpAndSettle();
+      await t.tap(configure);
+      await t.pumpAndSettle();
       expect(find.text('Split preview'), findsOneWidget);
+      await t.pageBack();
+      await t.pumpAndSettle();
+      expect(find.text('Dinner'), findsOneWidget);
+      expect(find.text('100.01'), findsOneWidget);
     },
   );
   test('dashboard retries with a rotated session after expiry', () async {

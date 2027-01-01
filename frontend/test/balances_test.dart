@@ -26,6 +26,52 @@ class Fixture implements DashboardRepository {
 }
 
 void main() {
+  testWidgets('direction filters leave group and pending balances intact', (
+    t,
+  ) async {
+    final repo = Fixture();
+    repo.first.complete(
+      Dashboard({
+        'groups': [
+          {'groupId': 'g', 'groupName': 'Trip'},
+        ],
+        'debts': [
+          for (final (name, amount) in [('Sam', 101), ('Lee', -200)])
+            {
+              'groupId': 'g',
+              'personId': name,
+              'personName': name,
+              'amountPaise': amount,
+            },
+        ],
+        'pending': [
+          {
+            'groupId': 'g',
+            'personId': 'Sam',
+            'personName': 'Sam',
+            'incoming': true,
+            'amountPaise': 10,
+            'id': 'p',
+          },
+        ],
+        'owePaise': 200,
+        'owedPaise': 101,
+        'netPaise': -99,
+      }),
+    );
+    await t.pumpWidget(MaterialApp(home: balanceView(repo, null)));
+    await t.pumpAndSettle();
+    await t.tap(find.widgetWithText(ChoiceChip, 'Owed to you'));
+    await t.pumpAndSettle();
+    expect(find.text('Lee'), findsNothing);
+    expect(find.text('Sam'), findsNWidgets(2));
+    await t.tap(find.widgetWithText(ChoiceChip, 'You owe'));
+    await t.pumpAndSettle();
+    expect(find.text('Sam'), findsOneWidget);
+    expect(find.text('Lee'), findsOneWidget);
+    expect(repo.calls, 1);
+  });
+
   testWidgets('narrow balances loading, safe error, retry and empty', (
     t,
   ) async {

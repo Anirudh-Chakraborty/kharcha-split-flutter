@@ -1,3 +1,7 @@
+import '../../ledger_date.dart';
+import '../../brand.dart';
+import '../dashboard/dashboard.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../groups/repository.dart';
@@ -8,12 +12,13 @@ class Bills extends StatefulWidget {
   final GroupRepository repo;
   final Group group;
   final VoidCallback refresh;
-  final bool create;
+  final bool create, embedded;
   const Bills(
     this.repo,
     this.group,
     this.refresh, {
     this.create = false,
+    this.embedded = false,
     super.key,
   });
   @override
@@ -25,6 +30,17 @@ class _BillsState extends State<Bills> {
   Data? detail;
   Draft? draft;
   bool busy = false;
+  bool splitting = false;
+  bool validateFields = false;
+  final amountFocus = FocusNode();
+  final descriptionFocus = FocusNode();
+  @override
+  void dispose() {
+    amountFocus.dispose();
+    descriptionFocus.dispose();
+    super.dispose();
+  }
+
   String? error;
   Group get group => widget.group;
   @override
@@ -112,6 +128,7 @@ class _BillsState extends State<Bills> {
       }
       setState(() {
         detail = null;
+        splitting = false;
         draft = null;
         rows = null;
       });
@@ -134,6 +151,14 @@ class _BillsState extends State<Bills> {
   }
 
   void back() {
+    validateFields = false;
+    if (splitting) {
+      setState(() {
+        splitting = false;
+        error = null;
+      });
+      return;
+    }
     if (widget.create || draft == null && detail == null) {
       Navigator.pop(context);
       return;
@@ -153,7 +178,7 @@ class _BillsState extends State<Bills> {
     child: Text(title, style: Theme.of(context).textTheme.titleLarge),
   );
   Widget money(int n) => Text(
-    '₹${decimal(n)}',
+    rupees(n),
     semanticsLabel: '${n ~/ 100} rupees and ${n % 100} paise',
     style: const TextStyle(fontWeight: FontWeight.bold),
   );
@@ -165,115 +190,182 @@ class _BillsState extends State<Bills> {
     } on FormatException catch (e) {
       warning = e.message;
     }
+    final invalidAmount = (hundredths(d.amount) ?? 0) <= 0;
+    final missingDescription = d.fields['description']!.trim().isEmpty;
     return [
-      heading(group.name),
-      TextFormField(
-        initialValue: d.amount,
-        decoration: const InputDecoration(labelText: 'Amount (₹)'),
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        onChanged: (v) => setState(() => d.amount = v),
-      ),
-      for (final e in {
-        'description': 'Description',
-        'merchant': 'Merchant (optional)',
-        'paymentMode': 'Payment mode (optional)',
-        'note': 'Notes (optional)',
-      }.entries)
+      if (!splitting) ...[
+        heading(group.name),
         TextFormField(
-          initialValue: d.fields[e.key],
-          maxLength: const {
-            'description': 255,
-            'merchant': 150,
-            'paymentMode': 50,
-            'note': 4000,
-          }[e.key],
-          decoration: InputDecoration(labelText: e.value),
-          onChanged: (v) => d.fields[e.key] = v,
-        ),
-      DropdownButtonFormField<String>(
-        initialValue: d.payer,
-        isExpanded: true,
-        decoration: const InputDecoration(labelText: 'Paid by'),
-        items: [
-          for (final m in group.members)
-            DropdownMenuItem(value: m.id, child: Text(m.name)),
-        ],
-        onChanged: (v) => setState(() => d.payer = v!),
-      ),
-      ListTile(
-        title: Text(d.date),
-        leading: const Icon(Icons.calendar_today),
-        onTap: () async {
-          final date = await showDatePicker(
-            context: context,
-            initialDate: DateTime.parse(d.date),
-            firstDate: DateTime(1),
-            lastDate: DateTime(9999, 12, 31),
-          );
-          if (mounted && date != null) {
-            setState(() => d.date = date.toIso8601String().substring(0, 10));
-          }
-        },
-      ),
-      heading('Configure split'),
-      SegmentedButton<bool>(
-        segments: const [
-          ButtonSegment(value: true, label: Text('Equal')),
-          ButtonSegment(value: false, label: Text('Percentage')),
-        ],
-        selected: {d.equal},
-        onSelectionChanged: (s) => setState(() => d.equal = s.first),
-      ),
-      for (final m in group.members)
-        Card(
-          key: ValueKey(m.id),
-          child: Column(
-            children: [
-              CheckboxListTile(
-                title: Text(m.name),
-                value: d.selected.contains(m.id),
-                onChanged: (v) => setState(() {
-                  if (v!) {
-                    d.selected.add(m.id);
-                  } else {
-                    d.selected.remove(m.id);
-                  }
-                }),
-              ),
-              if (!d.equal && d.selected.contains(m.id))
-                Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: TextFormField(
-                    initialValue: d.percentages[m.id],
-                    decoration: InputDecoration(labelText: '${m.name} (%)'),
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    onChanged: (v) => setState(() => d.percentages[m.id] = v),
-                  ),
-                ),
-            ],
+          style: const TextStyle(
+            fontFamily: 'Manrope',
+            fontSize: 28,
+            fontWeight: FontWeight.bold,
+            color: pine,
           ),
+          focusNode: amountFocus,
+          initialValue: d.amount,
+          decoration: InputDecoration(
+            errorMaxLines: 3,
+            errorText: validateFields && invalidAmount
+                ? 'Enter a positive amount with up to two decimals.'
+                : null,
+            labelText: 'Amount (₹)',
+            prefixText: '₹ ',
+          ),
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          onChanged: (v) => setState(() => d.amount = v),
         ),
-      heading('Split preview'),
-      if (warning != null) Text(warning),
-      if (shares != null)
+        const SizedBox(height: 16),
+        for (final e in {
+          'description': 'Description',
+          'merchant': 'Merchant (optional)',
+          'paymentMode': 'Payment mode (optional)',
+          'note': 'Notes (optional)',
+        }.entries)
+          TextFormField(
+            focusNode: e.key == 'description' ? descriptionFocus : null,
+            initialValue: d.fields[e.key],
+            maxLength: const {
+              'description': 255,
+              'merchant': 150,
+              'paymentMode': 50,
+              'note': 4000,
+            }[e.key],
+            decoration: InputDecoration(
+              labelText: e.value,
+              errorText:
+                  e.key == "description" && validateFields && missingDescription
+                  ? "Enter a description."
+                  : null,
+            ),
+            onChanged: (v) => setState(() => d.fields[e.key] = v),
+          ),
+        DropdownButtonFormField<String>(
+          initialValue: d.payer,
+          isExpanded: true,
+          decoration: const InputDecoration(labelText: 'Paid by'),
+          items: [
+            for (final m in group.members)
+              DropdownMenuItem(value: m.id, child: Text(m.name)),
+          ],
+          onChanged: (v) => setState(() => d.payer = v!),
+        ),
+        ListTile(
+          title: Text(ledgerDate(context, d.date)),
+          leading: const Icon(Icons.calendar_today),
+          onTap: () async {
+            final date = await showDatePicker(
+              context: context,
+              initialDate: DateTime.parse(d.date),
+              firstDate: DateTime(1),
+              lastDate: DateTime(9999, 12, 31),
+            );
+            if (mounted && date != null) {
+              setState(() => d.date = date.toIso8601String().substring(0, 10));
+            }
+          },
+        ),
+        FilledButton.icon(
+          icon: const Icon(Icons.call_split),
+          label: const Text('Configure split'),
+          onPressed: () {
+            if (invalidAmount || missingDescription) {
+              setState(() => validateFields = true);
+              final focus = invalidAmount ? amountFocus : descriptionFocus;
+              focus.requestFocus();
+              Scrollable.ensureVisible(focus.context!, alignment: 0.2);
+              return;
+            }
+            FocusScope.of(context).unfocus();
+            setState(() {
+              validateFields = false;
+              error = null;
+              splitting = true;
+            });
+          },
+        ),
+      ] else ...[
+        heading(d.fields['description']!),
+        money(hundredths(d.amount)!),
+        const SizedBox(height: 16),
+        SegmentedButton<bool>(
+          segments: const [
+            ButtonSegment(value: true, label: Text('Equal')),
+            ButtonSegment(value: false, label: Text('Percentage')),
+          ],
+          selected: {d.equal},
+          onSelectionChanged: (s) => setState(() => d.equal = s.first),
+        ),
         for (final m in group.members)
-          if (shares.containsKey(m.id))
-            ListTile(title: Text(m.name), subtitle: money(shares[m.id]!)),
-      FilledButton(
-        onPressed: shares == null ? null : () => submit(),
-        child: const Text('Save Bill'),
-      ),
+          Card(
+            key: ValueKey(m.id),
+            child: Column(
+              children: [
+                CheckboxListTile(
+                  title: Text(m.name),
+                  value: d.selected.contains(m.id),
+                  onChanged: (v) => setState(() {
+                    if (v!) {
+                      d.selected.add(m.id);
+                    } else {
+                      d.selected.remove(m.id);
+                    }
+                  }),
+                ),
+                if (!d.equal && d.selected.contains(m.id))
+                  Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: TextFormField(
+                      initialValue: d.percentages[m.id],
+                      decoration: InputDecoration(labelText: '${m.name} (%)'),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      onChanged: (v) => setState(() => d.percentages[m.id] = v),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        heading('Split preview'),
+        if (warning != null) Text(warning),
+        if (shares != null)
+          for (final m in group.members)
+            if (shares.containsKey(m.id))
+              ListTile(title: Text(m.name), subtitle: money(shares[m.id]!)),
+        FilledButton(
+          onPressed: shares == null ? null : () => submit(),
+          child: const Text('Save Bill'),
+        ),
+      ],
     ];
   }
 
   List<Widget> details(Data b) {
     final active = group.members.map((m) => m.id).toSet();
     return [
-      heading(b['description']),
-      money(b['amountPaise']),
-      Text('Paid by ${b['payerName']} · ${b['date']}'),
+      Card(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(group.name),
+              heading(b['description']),
+              Text(
+                rupees(b['amountPaise']),
+                style: const TextStyle(
+                  fontFamily: 'Manrope',
+                  fontSize: 28,
+                  color: pine,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      Text('Paid by ${b['payerName']} · ${ledgerDate(context, b['date'])}'),
       for (final k in ['merchant', 'paymentMode', 'note'])
         if ((b[k] ?? '') != '') ListTile(title: Text(k), subtitle: Text(b[k])),
       heading(b['method'] == 'EQUAL' ? 'Equal split' : 'Percentage split'),
@@ -303,23 +395,30 @@ class _BillsState extends State<Bills> {
 
   @override
   Widget build(BuildContext context) => PopScope(
-    canPop: !busy && (widget.create || detail == null && draft == null),
+    canPop:
+        !busy &&
+        !splitting &&
+        (widget.create || detail == null && draft == null),
     onPopInvokedWithResult: (pop, _) {
       if (!pop && !busy) back();
     },
     child: Scaffold(
-      appBar: AppBar(
-        backgroundColor: const Color(0xff123d34),
-        foregroundColor: Colors.white,
-        leading: BackButton(onPressed: busy ? null : back),
-        title: Text(
-          draft != null
-              ? (detail == null ? 'Add Bill' : 'Edit Bill')
-              : detail != null
-              ? 'Bill Details'
-              : 'Group Expenses',
-        ),
-      ),
+      appBar: widget.embedded && draft == null && detail == null
+          ? null
+          : AppBar(
+              backgroundColor: const Color(0xff123d34),
+              foregroundColor: Colors.white,
+              leading: BackButton(onPressed: busy ? null : back),
+              title: Text(
+                splitting
+                    ? "Split Configuration"
+                    : draft != null
+                    ? (detail == null ? 'Add Bill' : 'Edit Bill')
+                    : detail != null
+                    ? 'Bill Details'
+                    : 'Group Expenses',
+              ),
+            ),
       body: SafeArea(
         child: Column(
           children: [
@@ -329,9 +428,10 @@ class _BillsState extends State<Bills> {
               child: AbsorbPointer(
                 absorbing: busy,
                 child: SingleChildScrollView(
+                  key: ValueKey((draft, splitting, detail)),
                   padding: const EdgeInsets.all(16),
                   child: Column(
-                    key: ValueKey(draft),
+                    key: ValueKey((draft, splitting)),
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       if (draft != null)
@@ -339,7 +439,7 @@ class _BillsState extends State<Bills> {
                       else if (detail != null)
                         ...details(detail!)
                       else ...[
-                        heading(group.name),
+                        heading('Expense history'),
                         FilledButton(
                           onPressed: () => setState(() {
                             error = null;
@@ -357,11 +457,17 @@ class _BillsState extends State<Bills> {
                         for (final b in rows ?? <Data>[])
                           Card(
                             child: ListTile(
+                              leading: const Icon(
+                                Icons.receipt_long,
+                                color: pine,
+                              ),
                               title: Text(b['description']),
                               subtitle: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text("${b['date']} · ${b['payerName']}"),
+                                  Text(
+                                    "${ledgerDate(context, b['date'])} · ${b['payerName']}",
+                                  ),
                                   money(b['amountPaise']),
                                 ],
                               ),

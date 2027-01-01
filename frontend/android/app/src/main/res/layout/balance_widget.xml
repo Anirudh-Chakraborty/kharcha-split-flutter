@@ -2,15 +2,15 @@
  android:background="@drawable/balance_card" android:padding="12dp" android:gravity="center_vertical"
  android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
  <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
- android:text="Kharcha" android:textColor="#08553F" android:textStyle="bold" android:textSize="18sp"/>
+ android:text="Kharcha" android:textColor="#123D34" android:textStyle="bold" android:textSize="18sp"/>
  <TextView android:id="@+id/amounts" android:layout_width="match_parent" android:layout_height="wrap_content"
- android:textColor="#153D32" android:textSize="16sp" android:textStyle="bold"/>
+ android:textColor="#172B26" android:textSize="16sp" android:textStyle="bold"/>
  <TextView android:id="@+id/freshness" android:layout_width="match_parent" android:layout_height="wrap_content"
- android:textColor="#465B54" android:textSize="12sp"/>
+ android:textColor="#63716B" android:textSize="12sp"/>
  <LinearLayout android:layout_width="match_parent" android:layout_height="48dp">
   <TextView android:id="@+id/new_bill" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
-   android:gravity="center" android:textColor="#086348" android:textStyle="bold" android:text="+ Add Bill"/>
+   android:gravity="center" android:textColor="#216B50" android:textStyle="bold" android:text="+ Add Bill"/>
   <TextView android:id="@+id/open_app" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
-   android:gravity="center" android:textColor="#086348" android:textStyle="bold" android:text="Open Kharcha"/>
+   android:gravity="center" android:textColor="#216B50" android:textStyle="bold" android:text="Open Kharcha"/>
  </LinearLayout>
 </LinearLayout>

@@ -1,0 +1,19 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(fonts/Inter-400.ttf)}
+@font-face{font-family:Inter;font-weight:500;font-display:swap;src:url(fonts/Inter-500.ttf)}
+@font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(fonts/Inter-600.ttf)}
+@font-face{font-family:Inter;font-weight:700;font-display:swap;src:url(fonts/Inter-700.ttf)}
+@font-face{font-family:Manrope;font-weight:600;font-display:swap;src:url(fonts/Manrope-600.ttf)}
+@font-face{font-family:Manrope;font-weight:700;font-display:swap;src:url(fonts/Manrope-700.ttf)}
+
+@font-face{font-family:Symbols;src:url(fonts/icons.woff2)}
+.material-symbols-outlined{font-family:Symbols;font-weight:400;letter-spacing:normal;text-transform:none}
+[hidden],dialog:not([open]){display:none!important}
+dialog::backdrop{background:#172b2677}
+section,main{scroll-margin-top:76px}
+@media(width < 1024px){.desktop{display:none}}
+@media(min-width:1024px){.mobile{display:none}}
+@media(max-width:365px){.mobile header a:first-child span{display:none}.mobile header button{padding-inline:6px}}
+@media(prefers-reduced-motion:reduce){html.scroll-smooth{scroll-behavior:auto}}

@@ -1,3 +1,4 @@
+import '../../ledger_date.dart';
 import 'payments.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -17,31 +18,76 @@ void showBalances(
   );
 }
 
-Widget balanceView(DashboardRepository repo, String? group) =>
-    BalancePage<Dashboard>(
-      title: group == null ? 'Consolidated Balances' : 'Group Balances',
-      load: () => repo.balances(group),
-      content: (data) => [
-        if (group != null) Text(data.groups[group]!, style: heading),
-        Row(
-          children: [
-            Metric('You owe', rupees(data.owe), color: clay),
-            const SizedBox(width: 12),
-            Metric('You are owed', rupees(data.owed)),
-          ],
-        ),
-        const SizedBox(height: 16),
+Widget balanceView(
+  DashboardRepository repo,
+  String? group, {
+  bool embedded = false,
+}) => BalancePage<Dashboard>(
+  embedded: embedded,
+  title: group == null ? 'Consolidated Balances' : 'Group Balances',
+  load: () => repo.balances(group),
+  content: (data) => [
+    if (group != null) Text(data.groups[group]!, style: heading),
+    SummaryBand(
+      children: [
+        Metric('You owe', rupees(data.owe), color: clay),
+        const SizedBox(width: 12),
+        Metric('You are owed', rupees(data.owed)),
+      ],
+    ),
+    const SizedBox(height: 16),
+    _Debts(repo, data.debts),
+    if (data.pending.isNotEmpty) ...[
+      const SizedBox(height: 16),
+      const Text('Pending Confirmations', style: heading),
+      const Text('These payments are still included in outstanding debt.'),
+      for (final item in data.pending) BalanceTile(repo, item),
+    ],
+  ],
+);
+
+class _Debts extends StatefulWidget {
+  final DashboardRepository repo;
+  final List<Balance> debts;
+  const _Debts(this.repo, this.debts);
+  @override
+  State<_Debts> createState() => _DebtsState();
+}
+
+class _DebtsState extends State<_Debts> {
+  int directionFilter = 0;
+  @override
+  Widget build(BuildContext context) {
+    final rows = widget.debts.where(
+      (debt) => directionFilter == 0 || debt.amount.sign == directionFilter,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (widget.debts.isNotEmpty)
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final (sign, label) in [
+                (0, 'All'),
+                (-1, 'You owe'),
+                (1, 'Owed to you'),
+              ])
+                ChoiceChip(
+                  label: Text(label),
+                  selected: directionFilter == sign,
+                  onSelected: (_) => setState(() => directionFilter = sign),
+                ),
+            ],
+          ),
         const Text('Outstanding Debts', style: heading),
-        if (data.debts.isEmpty) const Notice('No outstanding debts.'),
-        for (final item in data.debts) BalanceTile(repo, item),
-        if (data.pending.isNotEmpty) ...[
-          const SizedBox(height: 16),
-          const Text('Pending Confirmations', style: heading),
-          const Text('These payments are still included in outstanding debt.'),
-          for (final item in data.pending) BalanceTile(repo, item),
-        ],
+        if (rows.isEmpty) const Notice('No outstanding debts.'),
+        for (final item in rows) BalanceTile(widget.repo, item),
       ],
     );
+  }
+}
+
 String direction(int value) => value > 0
     ? 'Owes you'
     : value < 0
@@ -113,7 +159,7 @@ class BalanceTile extends StatelessWidget {
                             subtitle: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(entry.date),
+                                Text(ledgerDate(context, entry.date)),
                                 Text(
                                   '${entry.delta > 0 ? "+" : ""}${rupees(entry.delta)}',
                                   style: heading.copyWith(
@@ -154,10 +200,12 @@ class BalanceTile extends StatelessWidget {
 }
 
 class BalancePage<T extends Object> extends StatefulWidget {
+  final bool embedded;
   final String title;
   final Future<T> Function() load;
   final List<Widget> Function(T) content;
   const BalancePage({
+    this.embedded = false,
     required this.title,
     required this.load,
     required this.content,
@@ -186,18 +234,20 @@ class _BalancePageState<T extends Object> extends State<BalancePage<T>> {
   });
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      backgroundColor: pine,
-      foregroundColor: Colors.white,
-      title: FittedBox(fit: BoxFit.scaleDown, child: Text(widget.title)),
-      actions: [
-        IconButton(
-          tooltip: 'Refresh balances',
-          onPressed: reload,
-          icon: const Icon(Icons.refresh),
-        ),
-      ],
-    ),
+    appBar: widget.embedded
+        ? null
+        : AppBar(
+            backgroundColor: pine,
+            foregroundColor: Colors.white,
+            title: FittedBox(fit: BoxFit.scaleDown, child: Text(widget.title)),
+            actions: [
+              IconButton(
+                tooltip: 'Refresh balances',
+                onPressed: reload,
+                icon: const Icon(Icons.refresh),
+              ),
+            ],
+          ),
     body: SafeArea(
       child: FutureBuilder<T>(
         future: result,

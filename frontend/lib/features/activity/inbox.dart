@@ -1,3 +1,5 @@
+import '../../ledger_date.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
@@ -214,7 +216,7 @@ class _InboxPanelState extends State<InboxPanel> {
                   ),
                 ),
                 subtitle: Text(
-                  "${e['actor']} · ${e['groupName']}\n${DateTime.parse(e['occurredAt']).toLocal().toString().substring(0, 16)}",
+                  "${e['actor']} · ${e['groupName']}\n${ledgerDate(context, e['occurredAt'])}",
                 ),
                 trailing: IconButton(
                   tooltip: e['seen'] ? 'Mark unread' : 'Mark read',

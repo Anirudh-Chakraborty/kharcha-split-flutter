@@ -6,7 +6,8 @@ import 'dashboard.dart';
 const mint = Color(0xffe8f3ec);
 const clay = Color(0xff805348);
 const heading = TextStyle(
-  fontSize: 18,
+  fontFamily: 'Manrope',
+  fontSize: 20,
   fontWeight: FontWeight.w700,
   color: pine,
 );
@@ -26,24 +27,15 @@ class LedgerHeader extends StatelessWidget implements PreferredSizeWidget {
     titleSpacing: 16,
     title: Row(
       children: [
-        logo(38),
+        logo(36),
         const SizedBox(width: 8),
         const Expanded(
           child: FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Kharcha',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
-                ),
-                Text(
-                  'Hisab Kitab',
-                  style: TextStyle(fontSize: 12, color: mint),
-                ),
-              ],
+            child: Text(
+              'Kharcha',
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
             ),
           ),
         ),
@@ -100,7 +92,7 @@ class Panel extends StatelessWidget {
     decoration: BoxDecoration(
       color: Colors.white,
       border: Border.all(color: const Color(0xffe2e7e3)),
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(12),
     ),
     child: Material(type: MaterialType.transparency, child: child),
   );
@@ -114,20 +106,35 @@ class Metric extends StatelessWidget {
   Widget build(BuildContext context) => Expanded(
     child: Panel(
       Padding(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              label,
-              style: TextStyle(color: color, fontWeight: FontWeight.w600),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    label,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                if (value.contains('₹'))
+                  Icon(
+                    color == clay ? Icons.arrow_upward : Icons.arrow_downward,
+                    size: 16,
+                    color: color,
+                  ),
+              ],
             ),
             const SizedBox(height: 6),
             FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(
                 value,
-                style: heading.copyWith(fontSize: 25, color: color),
+                style: heading.copyWith(fontSize: 24, color: color),
               ),
             ),
           ],
@@ -150,10 +157,14 @@ class Shortcut extends StatelessWidget {
     ),
     child: Column(
       children: [
-        CircleAvatar(
-          backgroundColor: mint,
-          foregroundColor: pine,
-          child: Icon(icon),
+        Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: mint,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(icon, color: pine),
         ),
         const SizedBox(height: 6),
         Text(
@@ -226,5 +237,19 @@ class SearchInput extends StatelessWidget {
       prefixIcon: const Icon(Icons.search),
     ),
     onChanged: onChanged,
+  );
+}
+
+class SummaryBand extends StatelessWidget {
+  final List<Widget> children;
+  const SummaryBand({required this.children, super.key});
+  @override
+  Widget build(BuildContext context) => Container(
+    decoration: const BoxDecoration(
+      color: pine,
+      borderRadius: BorderRadius.vertical(bottom: Radius.circular(14)),
+    ),
+    padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+    child: Row(children: children),
   );
 }

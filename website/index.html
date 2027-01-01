@@ -1,0 +1,1264 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kharcha</title>
+  <meta name="application-name" content="Kharcha">
+  <meta name="description" content="Split shared expenses and settle group balances with Kharcha for Android.">
+  <link rel="icon" type="image/png" sizes="48x48" href="favicon.png">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    details summary::-webkit-details-marker { display: none; }
+  </style>
+<link rel="stylesheet" href="site.css">
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+<div class="desktop">
+  <div class="min-h-screen w-full bg-surface flex flex-col">
+
+    <!-- 1. Navigation -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-outline">
+      <div class="max-w-[1200px] mx-auto px-gutter-lg h-16 flex items-center justify-between gap-gutter-md">
+        <a href="#desktop-top" class="flex items-center gap-gutter-sm shrink-0">
+          <div class="w-9 h-9 rounded-sm overflow-hidden border border-outline bg-primary shrink-0">
+            <img src="logo.png" alt="Kharcha logo" class="w-full h-full object-cover">
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-md text-on-surface leading-tight">Kharcha</span>
+          </div>
+        </a>
+
+        <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-gutter-xl">
+          <a href="#desktop-features" class="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change">Features</a>
+          <a href="#desktop-how-it-works" class="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change">How it works</a>
+          <a href="#desktop-faq" class="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change">FAQ</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm">
+          <a href="#desktop-download" class="inline-flex items-center justify-center gap-gutter-2xs px-gutter-md py-gutter-2xs min-h-[40px] rounded-sm bg-primary text-on-primary font-label text-label-lg hover:bg-secondary transition-colors duration-state-change" data-component-id="desktop-button-primary" data-component-type="button" data-component-variant="primary">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+            <span>Download App</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="desktop-top" class="flex-1">
+
+      <!-- 2. Hero Section -->
+      <section class="border-b border-outline bg-surface">
+        <div class="max-w-[1200px] mx-auto px-gutter-lg py-16 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <!-- Hero Copy -->
+          <div class="lg:col-span-6 flex flex-col items-start gap-gutter-lg">
+            <span class="inline-flex items-center gap-gutter-2xs px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-md border border-outline">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">android</span>
+              <span>Android Application · V1 APK</span>
+            </span>
+
+            <h1 class="font-headline text-display-md text-on-surface text-balance">
+              Shared expenses, settled without friction.
+            </h1>
+
+            <p class="font-body text-title-md text-on-surface-variant max-w-prose text-pretty">
+              Record once. Calculate automatically. Settle transparently.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-2xs">
+              <button type="button" onclick="openApkModal()" class="inline-flex items-center justify-center gap-gutter-2xs px-gutter-lg py-gutter-sm min-h-[48px] rounded-sm bg-primary text-on-primary font-label text-label-lg hover:bg-secondary transition-colors duration-state-change" data-component-id="desktop-button-primary" data-component-type="button" data-component-variant="primary">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">android</span>
+                <span>Download for Android</span>
+              </button>
+              <a href="#desktop-features" class="inline-flex items-center justify-center gap-gutter-2xs px-gutter-lg py-gutter-sm min-h-[48px] rounded-sm bg-surface text-on-surface border border-outline font-label text-label-lg hover:bg-surface-container transition-colors duration-state-change">
+                <span>Explore Features</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_downward</span>
+              </a>
+            </div>
+
+            <div class="grid grid-cols-3 gap-gutter-md pt-gutter-md border-t border-outline w-full">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-title text-title-sm text-on-surface">Direct APK</span>
+                <span class="font-body text-body-sm text-on-surface-variant">Coming soon on Android</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-title text-title-sm text-on-surface">UPI Handoff</span>
+                <span class="font-body text-body-sm text-on-surface-variant">Uses your existing UPI apps</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-title text-title-sm text-on-surface">Two-Sided</span>
+                <span class="font-body text-body-sm text-on-surface-variant">Receiver confirms every payment</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hero Phone Mockups: Home Dashboard + Group Balances -->
+          <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-gutter-lg items-start">
+            <!-- Phone 1: Home Dashboard -->
+            <div class="bg-on-surface rounded-lg p-gutter-2xs border border-on-surface">
+              <div class="bg-surface rounded-md overflow-hidden border border-outline flex flex-col">
+                <!-- Android Status Bar -->
+                <div class="bg-primary text-on-primary px-gutter-sm pt-gutter-2xs pb-gutter-xs flex items-center justify-between">
+                  <span class="font-label text-label-sm tabular-nums">9:41</span>
+                  <div class="w-12 h-2.5 rounded-full bg-on-surface"></div>
+                  <div class="flex items-center gap-gutter-xs">
+                    <span class="material-symbols-outlined text-[13px]" aria-hidden="true">signal_cellular_alt</span>
+                    <span class="material-symbols-outlined text-[13px]" aria-hidden="true">battery_full</span>
+                  </div>
+                </div>
+                <!-- App Header -->
+                <div class="bg-primary text-on-primary px-gutter-sm pt-gutter-xs pb-gutter-md rounded-b-lg">
+                  <div class="flex items-center justify-between gap-gutter-xs mb-gutter-sm">
+                    <div class="flex items-center gap-gutter-2xs">
+                      <div class="w-7 h-7 rounded-sm overflow-hidden border border-secondary bg-primary shrink-0">
+                        <img src="logo.png" alt="Kharcha app icon" class="w-full h-full object-cover">
+                      </div>
+                      <div class="flex flex-col">
+                        <span class="font-headline text-label-lg text-on-primary leading-none">Kharcha</span>
+                      </div>
+                    </div>
+                    <span class="px-gutter-2xs py-gutter-xs rounded-full bg-secondary text-on-secondary font-label text-label-sm tabular-nums">Net +₹3,370</span>
+                  </div>
+                  <div class="grid grid-cols-2 gap-gutter-2xs">
+                    <div class="bg-surface text-on-surface rounded-sm p-gutter-2xs border border-outline">
+                      <span class="font-label text-label-sm text-on-surface-variant block">You owe</span>
+                      <span class="font-headline text-title-md text-owed tabular-nums">₹480</span>
+                    </div>
+                    <div class="bg-surface text-on-surface rounded-sm p-gutter-2xs border border-outline">
+                      <span class="font-label text-label-sm text-on-surface-variant block">Owed to you</span>
+                      <span class="font-headline text-title-md text-secondary tabular-nums">₹3,850</span>
+                    </div>
+                  </div>
+                </div>
+                <!-- App Body: Recent Activity -->
+                <div class="px-gutter-sm py-gutter-sm flex flex-col gap-gutter-2xs bg-surface">
+                  <div class="flex items-center justify-between pb-gutter-xs border-b border-outline">
+                    <span class="font-title text-label-lg font-bold text-on-surface">Recent Activity</span>
+                    <span class="font-label text-label-sm text-secondary">View all</span>
+                  </div>
+                  <div class="divide-y divide-outline">
+                    <div class="py-gutter-2xs flex items-center justify-between gap-gutter-xs">
+                      <div class="flex flex-col">
+                        <span class="font-title text-label-md text-on-surface">Rohan Sharma</span>
+                        <span class="font-body text-label-sm text-on-surface-variant">Coorg Weekend · Owes you</span>
+                      </div>
+                      <span class="font-headline text-label-lg text-secondary tabular-nums">+₹1,250</span>
+                    </div>
+                    <div class="py-gutter-2xs flex items-center justify-between gap-gutter-xs">
+                      <div class="flex flex-col">
+                        <span class="font-title text-label-md text-on-surface">Priya Nair</span>
+                        <span class="font-body text-label-sm text-on-surface-variant">Flat 402 · You owe</span>
+                      </div>
+                      <span class="font-headline text-label-lg text-owed tabular-nums">-₹480</span>
+                    </div>
+                    <div class="py-gutter-2xs flex items-center justify-between gap-gutter-xs">
+                      <div class="flex flex-col">
+                        <span class="font-title text-label-md text-on-surface">Vikram Mehta</span>
+                        <span class="font-body text-label-sm text-on-surface-variant">Office Lunches · Owes you</span>
+                      </div>
+                      <span class="font-headline text-label-lg text-secondary tabular-nums">+₹650</span>
+                    </div>
+                  </div>
+                </div>
+                <!-- Mini Bottom Nav -->
+                <div class="border-t border-outline bg-surface px-gutter-sm py-gutter-2xs flex items-center justify-between text-on-surface-variant">
+                  <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">home</span>
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">group</span>
+                  <span class="w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+                  </span>
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">receipt_long</span>
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Phone 2: Group Balances -->
+            <div class="bg-on-surface rounded-lg p-gutter-2xs border border-on-surface sm:mt-gutter-xl">
+              <div class="bg-surface rounded-md overflow-hidden border border-outline flex flex-col">
+                <div class="bg-primary text-on-primary px-gutter-sm pt-gutter-2xs pb-gutter-xs flex items-center justify-between">
+                  <span class="font-label text-label-sm tabular-nums">9:41</span>
+                  <div class="w-12 h-2.5 rounded-full bg-on-surface"></div>
+                  <div class="flex items-center gap-gutter-xs">
+                    <span class="material-symbols-outlined text-[13px]" aria-hidden="true">wifi</span>
+                    <span class="material-symbols-outlined text-[13px]" aria-hidden="true">battery_full</span>
+                  </div>
+                </div>
+                <div class="bg-primary text-on-primary px-gutter-sm pt-gutter-xs pb-gutter-md rounded-b-lg">
+                  <div class="flex items-center gap-gutter-2xs mb-gutter-sm">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+                    <div class="flex flex-col">
+                      <span class="font-headline text-label-lg text-on-primary leading-none">Coorg Weekend</span>
+                      <span class="font-label text-label-sm text-primary-container">5 members · Group Balances</span>
+                    </div>
+                  </div>
+                  <div class="bg-surface text-on-surface rounded-sm p-gutter-2xs border border-outline flex items-center justify-between">
+                    <div>
+                      <span class="font-label text-label-sm text-on-surface-variant block">Your net group position</span>
+                      <span class="font-headline text-title-md text-secondary tabular-nums">+₹1,850</span>
+                    </div>
+                    <span class="px-gutter-2xs py-gutter-xs rounded-sm bg-primary text-on-primary font-label text-label-sm">Settle Up</span>
+                  </div>
+                </div>
+                <div class="px-gutter-sm py-gutter-sm flex flex-col gap-gutter-2xs bg-surface">
+                  <div class="pb-gutter-xs border-b border-outline">
+                    <span class="font-title text-label-lg text-on-surface">Member Balances</span>
+                  </div>
+                  <div class="divide-y divide-outline">
+                    <div class="py-gutter-2xs flex items-center justify-between">
+                      <div>
+                        <span class="font-title text-label-md text-on-surface block">Rohan Sharma</span>
+                        <span class="font-body text-label-sm text-on-surface-variant">Owes you · 2 bills</span>
+                      </div>
+                      <span class="font-headline text-label-lg text-secondary tabular-nums">+₹1,250</span>
+                    </div>
+                    <div class="py-gutter-2xs flex items-center justify-between">
+                      <div>
+                        <span class="font-title text-label-md text-on-surface block">Ananya Desai</span>
+                        <span class="font-body text-label-sm text-on-surface-variant">Owes you · 1 bill</span>
+                      </div>
+                      <span class="font-headline text-label-lg text-secondary tabular-nums">+₹600</span>
+                    </div>
+                    <div class="py-gutter-2xs flex items-center justify-between">
+                      <div>
+                        <span class="font-title text-label-md text-on-surface block">Kabir Menon</span>
+                        <span class="font-body text-label-sm text-on-surface-variant">All settled</span>
+                      </div>
+                      <span class="font-label text-label-md text-on-surface-variant tabular-nums">₹0</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="border-t border-outline bg-surface-container px-gutter-sm py-gutter-2xs flex items-center justify-between">
+                  <span class="font-label text-label-sm text-on-surface-variant">Tap any balance to view math</span>
+                  <span class="material-symbols-outlined text-[15px] text-secondary" aria-hidden="true">chevron_right</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Features -->
+      <section id="desktop-features" class="border-b border-outline bg-surface-container">
+        <div class="max-w-[1200px] mx-auto px-gutter-lg py-16 lg:py-20 flex flex-col gap-gutter-xl">
+          <div class="max-w-2xl flex flex-col gap-gutter-sm">
+            <span class="font-label text-label-md text-secondary uppercase tracking-wider">Core Capabilities</span>
+            <h2 class="font-headline text-headline-lg text-on-surface text-balance">
+              Everything you need to keep group accounts clear
+            </h2>
+            <p class="font-body text-body-md text-on-surface-variant text-pretty">
+              Built for everyday shared spending—from flat rent and weekend trips to lunch bills—with zero financial clutter.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+            <article class="bg-surface rounded-md p-gutter-lg border border-outline flex flex-col gap-gutter-sm h-full">
+              <span class="w-10 h-10 rounded-sm bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">group_add</span>
+              </span>
+              <h3 class="font-title text-title-md text-on-surface">Create and join expense groups</h3>
+              <p class="font-body text-body-md text-on-surface-variant">Start a group for any trip, flat, or circle and invite friends with a simple code.</p>
+            </article>
+
+            <article class="bg-surface rounded-md p-gutter-lg border border-outline flex flex-col gap-gutter-sm h-full">
+              <span class="w-10 h-10 rounded-sm bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">receipt_long</span>
+              </span>
+              <h3 class="font-title text-title-md text-on-surface">Record and split shared bills</h3>
+              <p class="font-body text-body-md text-on-surface-variant">Log who paid and split equally or by percentage.</p>
+            </article>
+
+            <article class="bg-surface rounded-md p-gutter-lg border border-outline flex flex-col gap-gutter-sm h-full">
+              <span class="w-10 h-10 rounded-sm bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">balance</span>
+              </span>
+              <h3 class="font-title text-title-md text-on-surface">Track who owes whom</h3>
+              <p class="font-body text-body-md text-on-surface-variant">See your net position across every group and person at a glance.</p>
+            </article>
+
+            <article class="bg-surface rounded-md p-gutter-lg border border-outline flex flex-col gap-gutter-sm h-full">
+              <span class="w-10 h-10 rounded-sm bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calculate</span>
+              </span>
+              <h3 class="font-title text-title-md text-on-surface">Understand how balances are calculated</h3>
+              <p class="font-body text-body-md text-on-surface-variant">Open any bill or person balance to inspect the exact split and bill breakdown.</p>
+            </article>
+
+            <article class="bg-surface rounded-md p-gutter-lg border border-outline flex flex-col gap-gutter-sm h-full lg:col-span-2">
+              <span class="w-10 h-10 rounded-sm bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">qr_code_2</span>
+              </span>
+              <h3 class="font-title text-title-md text-on-surface">Pay through existing UPI applications</h3>
+              <p class="font-body text-body-md text-on-surface-variant">Hand off settlement amounts directly to GPay, PhonePe, Paytm, or BHIM on your phone—or record cash payments manually.</p>
+            </article>
+
+            <article class="bg-surface rounded-md p-gutter-lg border border-outline flex flex-col gap-gutter-sm h-full">
+              <span class="w-10 h-10 rounded-sm bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">verified</span>
+              </span>
+              <h3 class="font-title text-title-md text-on-surface">Confirm settlements from both sides</h3>
+              <p class="font-body text-body-md text-on-surface-variant">Balances only clear once the receiver confirms they got the payment.</p>
+            </article>
+
+            <article class="bg-surface rounded-md p-gutter-lg border border-outline flex flex-col gap-gutter-sm h-full">
+              <span class="w-10 h-10 rounded-sm bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">history</span>
+              </span>
+              <h3 class="font-title text-title-md text-on-surface">View expense and settlement history</h3>
+              <p class="font-body text-body-md text-on-surface-variant">Keep a chronological ledger of every bill added, edited, or settled in the group.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. How it works -->
+      <section id="desktop-how-it-works" class="border-b border-outline bg-surface">
+        <div class="max-w-[1200px] mx-auto px-gutter-lg py-16 lg:py-20 flex flex-col gap-gutter-xl">
+          <div class="max-w-2xl flex flex-col gap-gutter-sm">
+            <span class="font-label text-label-md text-secondary uppercase tracking-wider">How It Works</span>
+            <h2 class="font-headline text-headline-lg text-on-surface text-balance">
+              Five clear steps from bill to settled
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-5 gap-gutter-md items-stretch">
+            <div class="bg-surface rounded-md p-gutter-md border border-outline flex flex-col gap-gutter-sm h-full">
+              <span class="font-label text-label-md text-secondary">Step 1</span>
+              <h3 class="font-title text-title-md text-on-surface">Create or join a group</h3>
+              <p class="font-body text-body-sm text-on-surface-variant">Start a shared ledger or enter an invite code like KHAR-4829.</p>
+            </div>
+            <div class="bg-surface rounded-md p-gutter-md border border-outline flex flex-col gap-gutter-sm h-full">
+              <span class="font-label text-label-md text-secondary">Step 2</span>
+              <h3 class="font-title text-title-md text-on-surface">Add an expense</h3>
+              <p class="font-body text-body-sm text-on-surface-variant">Enter the bill title, ₹ amount, who paid, and who shared it.</p>
+            </div>
+            <div class="bg-surface rounded-md p-gutter-md border border-outline flex flex-col gap-gutter-sm h-full">
+              <span class="font-label text-label-md text-secondary">Step 3</span>
+              <h3 class="font-title text-title-md text-on-surface">Kharcha calculates shares</h3>
+              <p class="font-body text-body-sm text-on-surface-variant text-balance">Group balances update automatically with transparent math.</p>
+            </div>
+            <div class="bg-surface rounded-md p-gutter-md border border-outline flex flex-col gap-gutter-sm h-full">
+              <span class="font-label text-label-md text-secondary">Step 4</span>
+              <h3 class="font-title text-title-md text-on-surface">Settle via UPI or cash</h3>
+              <p class="font-body text-body-sm text-on-surface-variant">Pay in your preferred UPI app or hand over cash directly.</p>
+            </div>
+            <div class="bg-surface rounded-md p-gutter-md border border-outline flex flex-col gap-gutter-sm h-full">
+              <span class="font-label text-label-md text-secondary">Step 5</span>
+              <h3 class="font-title text-title-md text-on-surface">Confirm receipt</h3>
+              <p class="font-body text-body-sm text-on-surface-variant">The receiver confirms the settlement so both accounts stay accurate.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Everyday use cases -->
+      <section class="border-b border-outline bg-surface-container">
+        <div class="max-w-[1200px] mx-auto px-gutter-lg py-16 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+          <div class="lg:col-span-4 flex flex-col gap-gutter-sm">
+            <span class="font-label text-label-md text-secondary uppercase tracking-wider">Everyday Use Cases</span>
+            <h2 class="font-headline text-headline-lg text-on-surface text-balance">
+              Made for the groups you split with most
+            </h2>
+            <p class="font-body text-body-md text-on-surface-variant text-pretty">
+              Keep every recurring and one-off shared expense in one calm, organized place.
+            </p>
+          </div>
+
+          <div class="lg:col-span-8 bg-surface rounded-md border border-outline divide-y divide-outline">
+            <div class="p-gutter-md flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-md">
+                <span class="w-10 h-10 rounded-sm bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">apartment</span>
+                </span>
+                <div>
+                  <h3 class="font-title text-title-md text-on-surface">Roommates</h3>
+                  <p class="font-body text-body-md text-on-surface-variant">Split monthly rent, electricity, Wi-Fi, cook, and maid bills without spreadsheet confusion.</p>
+                </div>
+              </div>
+            </div>
+            <div class="p-gutter-md flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-md">
+                <span class="w-10 h-10 rounded-sm bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">luggage</span>
+                </span>
+                <div>
+                  <h3 class="font-title text-title-md text-on-surface">Friends and trips</h3>
+                  <p class="font-body text-body-md text-on-surface-variant">Track fuel, toll booths, homestays, and group dinners across weekend getaways.</p>
+                </div>
+              </div>
+            </div>
+            <div class="p-gutter-md flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-md">
+                <span class="w-10 h-10 rounded-sm bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">favorite</span>
+                </span>
+                <div>
+                  <h3 class="font-title text-title-md text-on-surface">Couples</h3>
+                  <p class="font-body text-body-md text-on-surface-variant">Keep shared groceries, outings, and utilities fair and easy to review together.</p>
+                </div>
+              </div>
+            </div>
+            <div class="p-gutter-md flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-md">
+                <span class="w-10 h-10 rounded-sm bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">work</span>
+                </span>
+                <div>
+                  <h3 class="font-title text-title-md text-on-surface">Office colleagues</h3>
+                  <p class="font-body text-body-md text-on-surface-variant">Settle team lunches, chai runs, and cab rides cleanly at the end of the week.</p>
+                </div>
+              </div>
+            </div>
+            <div class="p-gutter-md flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-md">
+                <span class="w-10 h-10 rounded-sm bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
+                </span>
+                <div>
+                  <h3 class="font-title text-title-md text-on-surface">Shared household expenses</h3>
+                  <p class="font-body text-body-md text-on-surface-variant">Log groceries, water cans, and repairs so everyone knows where things stand.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Settlement transparency -->
+      <section id="desktop-transparency" class="border-b border-outline bg-surface">
+        <div class="max-w-[1200px] mx-auto px-gutter-lg py-16 lg:py-20 flex flex-col gap-gutter-xl">
+          <div class="bg-primary text-on-primary rounded-lg p-gutter-xl border border-primary flex flex-col gap-gutter-lg">
+            <div class="max-w-2xl flex flex-col gap-gutter-sm">
+              <span class="font-label text-label-md text-primary-container uppercase tracking-wider">Settlement Transparency</span>
+              <h2 class="font-headline text-headline-lg text-on-primary text-balance">
+                Kharcha does not process or hold your money
+              </h2>
+              <p class="font-body text-body-md text-primary-container text-pretty">
+                Your money moves directly between you and your friends through your existing UPI apps. Kharcha keeps the ledger honest by requiring both sides to confirm before any balance is marked cleared.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md items-stretch">
+              <div class="bg-surface text-on-surface rounded-md p-gutter-md border border-outline flex flex-col gap-gutter-2xs h-full">
+                <div class="flex items-center gap-gutter-2xs">
+                  <span class="w-8 h-8 rounded-sm bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">account_balance_wallet</span>
+                  </span>
+                  <span class="font-title text-title-sm text-on-surface">No wallet or held funds</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-variant">Kharcha is a ledger, not a bank or payment intermediary. We never hold balances.</p>
+              </div>
+
+              <div class="bg-surface text-on-surface rounded-md p-gutter-md border border-outline flex flex-col gap-gutter-2xs h-full">
+                <div class="flex items-center gap-gutter-2xs">
+                  <span class="w-8 h-8 rounded-sm bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span>
+                  </span>
+                  <span class="font-title text-title-sm text-on-surface">External UPI handoff</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-variant">Tap Settle Up to open GPay, PhonePe, Paytm, or BHIM with the exact amount ready.</p>
+              </div>
+
+              <div class="bg-surface text-on-surface rounded-md p-gutter-md border border-outline flex flex-col gap-gutter-2xs h-full">
+                <div class="flex items-center gap-gutter-2xs">
+                  <span class="w-8 h-8 rounded-sm bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">handshake</span>
+                  </span>
+                  <span class="font-title text-title-sm text-on-surface">Two-sided confirmation</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-variant">The payer marks Paid, and the balance clears only when the receiver confirms receipt.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. App showcase -->
+      <section id="desktop-showcase" class="border-b border-outline bg-surface-container">
+        <div class="max-w-[1200px] mx-auto px-gutter-lg py-16 lg:py-20 flex flex-col gap-gutter-xl">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+            <div class="max-w-xl flex flex-col gap-gutter-sm">
+              <span class="font-label text-label-md text-secondary uppercase tracking-wider">App Showcase</span>
+              <h2 class="font-headline text-headline-lg text-on-surface text-balance">
+                Inside the Kharcha Android app
+              </h2>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant max-w-sm">
+              Clean, high-contrast screens designed for quick entry and zero ambiguity.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+            <!-- Screen 1: Add Expense -->
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="bg-on-surface rounded-lg p-gutter-2xs border border-on-surface flex-1">
+                <div class="bg-surface rounded-md overflow-hidden border border-outline flex flex-col h-full">
+                  <div class="bg-primary text-on-primary px-gutter-sm py-gutter-sm flex items-center gap-gutter-2xs">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
+                    <span class="font-headline text-label-lg">Add Expense</span>
+                  </div>
+                  <div class="p-gutter-sm flex flex-col gap-gutter-sm flex-1">
+                    <div class="bg-surface-container rounded-sm p-gutter-2xs border border-outline">
+                      <span class="font-label text-label-sm text-on-surface-variant block">Amount</span>
+                      <span class="font-headline text-headline-md text-on-surface tabular-nums">₹2,400</span>
+                    </div>
+                    <div class="border-b border-outline pb-gutter-xs">
+                      <span class="font-label text-label-sm text-on-surface-variant block">Description</span>
+                      <span class="font-title text-label-md text-on-surface">Dinner at Spice Route</span>
+                    </div>
+                    <div class="border-b border-outline pb-gutter-xs">
+                      <span class="font-label text-label-sm text-on-surface-variant block">Group</span>
+                      <span class="font-title text-label-md text-on-surface">Coorg Weekend · 4 people</span>
+                    </div>
+                    <div class="mt-auto pt-gutter-sm">
+                      <div class="w-full py-gutter-2xs rounded-sm bg-primary text-on-primary text-center font-label text-label-md">Save Bill</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <span class="font-title text-title-sm text-on-surface text-center">Add Expense</span>
+            </div>
+
+            <!-- Screen 2: Bill Detail -->
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="bg-on-surface rounded-lg p-gutter-2xs border border-on-surface flex-1">
+                <div class="bg-surface rounded-md overflow-hidden border border-outline flex flex-col h-full">
+                  <div class="bg-primary text-on-primary px-gutter-sm py-gutter-sm flex items-center gap-gutter-2xs">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
+                    <span class="font-headline text-label-lg">Expense Details</span>
+                  </div>
+                  <div class="p-gutter-sm flex flex-col gap-gutter-sm flex-1">
+                    <div class="pb-gutter-xs border-b border-outline">
+                      <span class="font-title text-title-sm text-on-surface block">Dinner at Spice Route</span>
+                      <span class="font-headline text-headline-md text-primary tabular-nums">₹2,400</span>
+                      <span class="font-body text-label-sm text-on-surface-variant block">Paid by Aarav · Split equally (4)</span>
+                    </div>
+                    <div class="divide-y divide-outline">
+                      <div class="py-gutter-xs flex justify-between">
+                        <span class="font-body text-label-sm text-on-surface">Rohan Sharma</span>
+                        <span class="font-label text-label-sm text-secondary tabular-nums">₹600</span>
+                      </div>
+                      <div class="py-gutter-xs flex justify-between">
+                        <span class="font-body text-label-sm text-on-surface">Ananya Desai</span>
+                        <span class="font-label text-label-sm text-secondary tabular-nums">₹600</span>
+                      </div>
+                      <div class="py-gutter-xs flex justify-between">
+                        <span class="font-body text-label-sm text-on-surface">Vikram Mehta</span>
+                        <span class="font-label text-label-sm text-secondary tabular-nums">₹600</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <span class="font-title text-title-sm text-on-surface text-center">Bill Breakdown</span>
+            </div>
+
+            <!-- Screen 3: Settlements -->
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="bg-on-surface rounded-lg p-gutter-2xs border border-on-surface flex-1">
+                <div class="bg-surface rounded-md overflow-hidden border border-outline flex flex-col h-full">
+                  <div class="bg-primary text-on-primary px-gutter-sm py-gutter-sm flex items-center gap-gutter-2xs">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
+                    <span class="font-headline text-label-lg">Settlements</span>
+                  </div>
+                  <div class="p-gutter-sm flex flex-col gap-gutter-sm flex-1">
+                    <div class="pb-gutter-xs border-b border-outline">
+                      <span class="font-title text-label-lg font-bold text-on-surface">Pending Confirmation</span>
+                    </div>
+                    <div class="bg-primary-container rounded-sm p-gutter-2xs border border-outline flex flex-col gap-gutter-xs">
+                      <div class="flex justify-between items-center">
+                        <span class="font-title text-label-md text-on-primary-container">Rohan paid you</span>
+                        <span class="font-headline text-label-lg text-secondary tabular-nums">₹1,250</span>
+                      </div>
+                      <span class="font-body text-label-sm text-on-primary-container">Via UPI · Coorg Weekend</span>
+                      <div class="grid grid-cols-2 gap-gutter-xs pt-gutter-xs">
+                        <span class="py-gutter-xs rounded-sm bg-primary text-on-primary text-center font-label text-label-sm">Confirm</span>
+                        <span class="py-gutter-xs rounded-sm bg-surface text-owed border border-outline text-center font-label text-label-sm">Reject</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <span class="font-title text-title-sm text-on-surface text-center">Two-Sided Settlement</span>
+            </div>
+
+            <!-- Screen 4: Activity -->
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="bg-on-surface rounded-lg p-gutter-2xs border border-on-surface flex-1">
+                <div class="bg-surface rounded-md overflow-hidden border border-outline flex flex-col h-full">
+                  <div class="bg-primary text-on-primary px-gutter-sm py-gutter-sm flex items-center justify-between">
+                    <span class="font-headline text-label-lg">Activity</span>
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">filter_list</span>
+                  </div>
+                  <div class="p-gutter-sm flex flex-col gap-gutter-xs flex-1">
+                    <div class="divide-y divide-outline">
+                      <div class="py-gutter-xs">
+                        <span class="font-title text-label-md text-on-surface block">Homestay Booking</span>
+                        <span class="font-body text-label-sm text-on-surface-variant block">Coorg Weekend · ₹6,400</span>
+                      </div>
+                      <div class="py-gutter-xs">
+                        <span class="font-title text-label-md text-on-surface block">Electricity Bill</span>
+                        <span class="font-body text-label-sm text-on-surface-variant block">Flat 402 · ₹1,920</span>
+                      </div>
+                      <div class="py-gutter-xs">
+                        <span class="font-title text-label-md text-on-surface block">Settlement Confirmed</span>
+                        <span class="font-body text-label-sm text-secondary block">Vikram Mehta · ₹650</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <span class="font-title text-title-sm text-on-surface text-center">Activity Ledger</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. FAQ -->
+      <section id="desktop-faq" class="border-b border-outline bg-surface">
+        <div class="max-w-[840px] mx-auto px-gutter-lg py-16 lg:py-20 flex flex-col gap-gutter-xl">
+          <div class="flex flex-col gap-gutter-sm text-center">
+            <span class="font-label text-label-md text-secondary uppercase tracking-wider">FAQ</span>
+            <h2 class="font-headline text-headline-lg text-on-surface">
+              Frequently asked questions
+            </h2>
+          </div>
+
+          <div class="border border-outline rounded-md divide-y divide-outline bg-surface">
+            <details class="group p-gutter-md" open>
+              <summary class="flex items-center justify-between gap-gutter-md cursor-pointer list-none">
+                <span class="font-title text-title-md text-on-surface">What is Kharcha?</span>
+                <span class="material-symbols-outlined text-[20px] text-on-surface-variant group-open:rotate-180 transition-transform duration-state-change" aria-hidden="true">expand_more</span>
+              </summary>
+              <p class="font-body text-body-md text-on-surface-variant pt-gutter-sm">
+                Kharcha is an Android application for managing shared group expenses, calculating splits accurately, and settling balances transparently with friends, roommates, and colleagues.
+              </p>
+            </details>
+
+            <details class="group p-gutter-md">
+              <summary class="flex items-center justify-between gap-gutter-md cursor-pointer list-none">
+                <span class="font-title text-title-md text-on-surface">How do I join a group?</span>
+                <span class="material-symbols-outlined text-[20px] text-on-surface-variant group-open:rotate-180 transition-transform duration-state-change" aria-hidden="true">expand_more</span>
+              </summary>
+              <p class="font-body text-body-md text-on-surface-variant pt-gutter-sm">
+                Open the Groups tab in Kharcha, tap Create or Join Group, and enter the group invite code shared by a member (for example, KHAR-4829).
+              </p>
+            </details>
+
+            <details class="group p-gutter-md">
+              <summary class="flex items-center justify-between gap-gutter-md cursor-pointer list-none">
+                <span class="font-title text-title-md text-on-surface">Does Kharcha process payments?</span>
+                <span class="material-symbols-outlined text-[20px] text-on-surface-variant group-open:rotate-180 transition-transform duration-state-change" aria-hidden="true">expand_more</span>
+              </summary>
+              <p class="font-body text-body-md text-on-surface-variant pt-gutter-sm">
+                No. Kharcha never holds or processes money. When you tap Settle Up, Kharcha hands off the amount to your existing UPI app (such as GPay, PhonePe, or Paytm) or lets you record a manual cash settlement.
+              </p>
+            </details>
+
+            <details class="group p-gutter-md">
+              <summary class="flex items-center justify-between gap-gutter-md cursor-pointer list-none">
+                <span class="font-title text-title-md text-on-surface">How are settlements confirmed?</span>
+                <span class="material-symbols-outlined text-[20px] text-on-surface-variant group-open:rotate-180 transition-transform duration-state-change" aria-hidden="true">expand_more</span>
+              </summary>
+              <p class="font-body text-body-md text-on-surface-variant pt-gutter-sm">
+                Settlements are two-sided. After the payer marks a payment as sent, the receiver gets a confirmation prompt and must confirm receipt before the balance is cleared.
+              </p>
+            </details>
+
+            <details class="group p-gutter-md">
+              <summary class="flex items-center justify-between gap-gutter-md cursor-pointer list-none">
+                <span class="font-title text-title-md text-on-surface">How do I install the Android application?</span>
+                <span class="material-symbols-outlined text-[20px] text-on-surface-variant group-open:rotate-180 transition-transform duration-state-change" aria-hidden="true">expand_more</span>
+              </summary>
+              <p class="font-body text-body-md text-on-surface-variant pt-gutter-sm">
+                The Android APK is not yet available for download.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. Final download section -->
+      <section id="desktop-download" class="bg-primary text-on-primary">
+        <div class="max-w-[1200px] mx-auto px-gutter-lg py-16 lg:py-20 flex flex-col items-center text-center gap-gutter-lg">
+          <div class="w-12 h-12 rounded-md overflow-hidden border border-secondary bg-primary shrink-0">
+            <img src="logo.png" alt="Kharcha logo" class="w-full h-full object-cover">
+          </div>
+          <h2 class="font-headline text-display-md text-on-primary text-balance">
+            Good friendships. Clear accounts.
+          </h2>
+          <p class="font-body text-title-md text-primary-container max-w-xl text-pretty">
+            Kharcha for Android is coming soon.</p>
+          <div class="flex flex-col items-center gap-gutter-2xs">
+            <button type="button" onclick="openApkModal()" class="inline-flex items-center justify-center gap-gutter-2xs px-gutter-xl py-gutter-sm min-h-[48px] rounded-sm bg-surface text-primary font-label text-label-lg hover:bg-primary-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">download</span>
+              <span>Download Kharcha for Android</span>
+            </button>
+            <span class="font-label text-label-sm text-primary-container">Direct Android APK · Coming soon</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 10. Footer -->
+    <footer class="bg-surface border-t border-outline">
+      <div class="max-w-[1200px] mx-auto px-gutter-lg py-gutter-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-2xs">
+          <div class="w-8 h-8 rounded-sm overflow-hidden border border-outline bg-primary shrink-0">
+            <img src="logo.png" alt="Kharcha logo" class="w-full h-full object-cover">
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-sm text-on-surface">Kharcha</span>
+            <span class="font-body text-body-sm text-on-surface-variant">© 2026 Kharcha. All rights reserved.</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-lg">
+
+
+
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Direct Android APK Download Dialog -->
+  </div>
+<div class="mobile">
+  <div class="min-h-screen w-full max-w-[560px] mx-auto bg-surface flex flex-col">
+
+    <!-- 1. Mobile Navigation -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-outline">
+      <div class="px-gutter-md h-14 flex items-center justify-between gap-gutter-sm">
+        <a href="#mobile-top" class="flex items-center gap-gutter-2xs shrink-0">
+          <div class="w-8 h-8 rounded-sm overflow-hidden border border-outline bg-primary shrink-0">
+            <img src="logo.png" alt="Kharcha logo" class="w-full h-full object-cover">
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-sm text-on-surface leading-tight">Kharcha</span>
+          </div>
+        </a>
+
+        <div class="flex items-center gap-gutter-2xs">
+          <a href="#mobile-download" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs min-h-[36px] rounded-sm bg-primary text-on-primary font-label text-label-md">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">download</span>
+            <span>Download App</span>
+          </a>
+          <button type="button" onclick="toggleMobileMenu()" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-nav" class="w-9 h-9 rounded-sm border border-outline flex items-center justify-center text-on-surface">
+            <span id="menu-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Expandable Mobile Nav -->
+      <nav id="mobile-nav" aria-label="Mobile navigation" class="border-t border-outline bg-surface px-gutter-md py-gutter-sm flex flex-col gap-gutter-2xs" hidden>
+        <a href="#mobile-features" onclick="toggleMobileMenu()" class="py-gutter-xs font-label text-label-lg text-on-surface">Features</a>
+        <a href="#mobile-how-it-works" onclick="toggleMobileMenu()" class="py-gutter-xs font-label text-label-lg text-on-surface">How it works</a>
+        <a href="#mobile-faq" onclick="toggleMobileMenu()" class="py-gutter-xs font-label text-label-lg text-on-surface">FAQ</a>
+      </nav>
+    </header>
+
+    <main id="mobile-top" class="flex-1">
+
+      <!-- 2. Hero Section -->
+      <section class="border-b border-outline bg-surface px-gutter-md py-gutter-xl flex flex-col gap-gutter-lg">
+        <div class="flex flex-col items-start gap-gutter-sm">
+          <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm border border-outline">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">android</span>
+            <span>Android Application · V1 APK</span>
+          </span>
+
+          <h1 class="font-headline text-display-md-mobile text-on-surface text-balance">
+            Shared expenses, settled without friction.
+          </h1>
+
+          <p class="font-body text-body-md text-on-surface-variant text-pretty">
+            Record once. Calculate automatically. Settle transparently.
+          </p>
+
+          <div class="flex flex-col gap-gutter-2xs w-full pt-gutter-xs">
+            <button type="button" onclick="openApkModal()" class="w-full inline-flex items-center justify-center gap-gutter-2xs px-gutter-md py-gutter-sm min-h-[48px] rounded-sm bg-primary text-on-primary font-label text-label-lg">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">android</span>
+              <span>Download for Android</span>
+            </button>
+            <a href="#mobile-features" class="w-full inline-flex items-center justify-center gap-gutter-2xs px-gutter-md py-gutter-sm min-h-[44px] rounded-sm bg-surface text-on-surface border border-outline font-label text-label-lg">
+              <span>Explore Features</span>
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_downward</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Hero Phone Mockup: Home Dashboard + Group Balances -->
+        <div class="flex gap-gutter-sm overflow-x-auto pb-gutter-xs">
+          <!-- Phone 1: Home Dashboard -->
+          <div class="w-[260px] shrink-0 bg-on-surface rounded-lg p-gutter-2xs border border-on-surface">
+            <div class="bg-surface rounded-md overflow-hidden border border-outline flex flex-col">
+              <div class="bg-primary text-on-primary px-gutter-sm pt-gutter-2xs pb-gutter-xs flex items-center justify-between">
+                <span class="font-label text-label-sm tabular-nums">9:41</span>
+                <span class="font-label text-label-sm">Home Dashboard</span>
+              </div>
+              <div class="bg-primary text-on-primary px-gutter-sm pt-gutter-xs pb-gutter-md rounded-b-lg">
+                <div class="flex items-center justify-between mb-gutter-sm">
+                  <div class="flex items-center gap-gutter-xs">
+                    <div class="w-6 h-6 rounded-sm overflow-hidden border border-secondary bg-primary">
+                      <img src="logo.png" alt="Kharcha logo" class="w-full h-full object-cover">
+                    </div>
+                    <span class="font-headline text-label-lg text-on-primary">Kharcha</span>
+                  </div>
+                  <span class="px-gutter-2xs py-gutter-xs rounded-full bg-secondary text-on-secondary font-label text-label-sm tabular-nums">Net +₹3,370</span>
+                </div>
+                <div class="grid grid-cols-2 gap-gutter-xs">
+                  <div class="bg-surface text-on-surface rounded-sm p-gutter-xs border border-outline">
+                    <span class="font-label text-label-sm text-on-surface-variant block">You owe</span>
+                    <span class="font-headline text-title-sm text-owed tabular-nums">₹480</span>
+                  </div>
+                  <div class="bg-surface text-on-surface rounded-sm p-gutter-xs border border-outline">
+                    <span class="font-label text-label-sm text-on-surface-variant block">Owed to you</span>
+                    <span class="font-headline text-title-sm text-secondary tabular-nums">₹3,850</span>
+                  </div>
+                </div>
+              </div>
+              <div class="px-gutter-sm py-gutter-sm divide-y divide-outline">
+                <div class="py-gutter-xs flex items-center justify-between">
+                  <div>
+                    <span class="font-title text-label-md text-on-surface block">Rohan Sharma</span>
+                    <span class="font-body text-label-sm text-on-surface-variant">Coorg Weekend · Owes you</span>
+                  </div>
+                  <span class="font-headline text-label-md text-secondary tabular-nums">+₹1,250</span>
+                </div>
+                <div class="py-gutter-xs flex items-center justify-between">
+                  <div>
+                    <span class="font-title text-label-md text-on-surface block">Priya Nair</span>
+                    <span class="font-body text-label-sm text-on-surface-variant">Flat 402 · You owe</span>
+                  </div>
+                  <span class="font-headline text-label-md text-owed tabular-nums">-₹480</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Phone 2: Group Balances -->
+          <div class="w-[260px] shrink-0 bg-on-surface rounded-lg p-gutter-2xs border border-on-surface">
+            <div class="bg-surface rounded-md overflow-hidden border border-outline flex flex-col">
+              <div class="bg-primary text-on-primary px-gutter-sm pt-gutter-2xs pb-gutter-xs flex items-center justify-between">
+                <span class="font-label text-label-sm tabular-nums">9:41</span>
+                <span class="font-label text-label-sm">Group Balances</span>
+              </div>
+              <div class="bg-primary text-on-primary px-gutter-sm pt-gutter-xs pb-gutter-md rounded-b-lg">
+                <span class="font-headline text-label-lg text-on-primary block mb-gutter-xs">Coorg Weekend</span>
+                <div class="bg-surface text-on-surface rounded-sm p-gutter-xs border border-outline flex items-center justify-between">
+                  <div>
+                    <span class="font-label text-label-sm text-on-surface-variant block">Your net position</span>
+                    <span class="font-headline text-title-sm text-secondary tabular-nums">+₹1,850</span>
+                  </div>
+                  <span class="px-gutter-2xs py-gutter-xs rounded-sm bg-primary text-on-primary font-label text-label-sm">Settle Up</span>
+                </div>
+              </div>
+              <div class="px-gutter-sm py-gutter-sm divide-y divide-outline">
+                <div class="py-gutter-xs flex items-center justify-between">
+                  <span class="font-title text-label-md text-on-surface">Rohan Sharma</span>
+                  <span class="font-headline text-label-md text-secondary tabular-nums">+₹1,250</span>
+                </div>
+                <div class="py-gutter-xs flex items-center justify-between">
+                  <span class="font-title text-label-md text-on-surface">Ananya Desai</span>
+                  <span class="font-headline text-label-md text-secondary tabular-nums">+₹600</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Features -->
+      <section id="mobile-features" class="border-b border-outline bg-surface-container px-gutter-md py-gutter-xl flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-secondary uppercase tracking-wider">Core Capabilities</span>
+          <h2 class="font-headline text-headline-md text-on-surface">
+            Keep group accounts clear
+          </h2>
+        </div>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <article class="bg-surface rounded-md p-gutter-md border border-outline flex items-start gap-gutter-sm">
+            <span class="w-9 h-9 rounded-sm bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">group_add</span>
+            </span>
+            <div>
+              <h3 class="font-title text-title-sm text-on-surface">Create and join expense groups</h3>
+              <p class="font-body text-body-sm text-on-surface-variant">Start a group for any trip, flat, or circle and invite friends with a code.</p>
+            </div>
+          </article>
+
+          <article class="bg-surface rounded-md p-gutter-md border border-outline flex items-start gap-gutter-sm">
+            <span class="w-9 h-9 rounded-sm bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">receipt_long</span>
+            </span>
+            <div>
+              <h3 class="font-title text-title-sm text-on-surface">Record and split shared bills</h3>
+              <p class="font-body text-body-sm text-on-surface-variant">Split equally or by percentage.</p>
+            </div>
+          </article>
+
+          <article class="bg-surface rounded-md p-gutter-md border border-outline flex items-start gap-gutter-sm">
+            <span class="w-9 h-9 rounded-sm bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">balance</span>
+            </span>
+            <div>
+              <h3 class="font-title text-title-sm text-on-surface">Track who owes whom</h3>
+              <p class="font-body text-body-sm text-on-surface-variant">See your net balance across every group and person at a glance.</p>
+            </div>
+          </article>
+
+          <article class="bg-surface rounded-md p-gutter-md border border-outline flex items-start gap-gutter-sm">
+            <span class="w-9 h-9 rounded-sm bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">calculate</span>
+            </span>
+            <div>
+              <h3 class="font-title text-title-sm text-on-surface">Understand how balances were calculated</h3>
+              <p class="font-body text-body-sm text-on-surface-variant">Inspect exact bill breakdowns behind every balance.</p>
+            </div>
+          </article>
+
+          <article class="bg-surface rounded-md p-gutter-md border border-outline flex items-start gap-gutter-sm">
+            <span class="w-9 h-9 rounded-sm bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">qr_code_2</span>
+            </span>
+            <div>
+              <h3 class="font-title text-title-sm text-on-surface">Pay through existing UPI applications</h3>
+              <p class="font-body text-body-sm text-on-surface-variant">Hand off amounts directly to GPay, PhonePe, Paytm, or BHIM.</p>
+            </div>
+          </article>
+
+          <article class="bg-surface rounded-md p-gutter-md border border-outline flex items-start gap-gutter-sm">
+            <span class="w-9 h-9 rounded-sm bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified</span>
+            </span>
+            <div>
+              <h3 class="font-title text-title-sm text-on-surface">Confirm settlements from both sides</h3>
+              <p class="font-body text-body-sm text-on-surface-variant">Balances clear only after the receiver confirms receipt.</p>
+            </div>
+          </article>
+
+          <article class="bg-surface rounded-md p-gutter-md border border-outline flex items-start gap-gutter-sm">
+            <span class="w-9 h-9 rounded-sm bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">history</span>
+            </span>
+            <div>
+              <h3 class="font-title text-title-sm text-on-surface">View expense and settlement history</h3>
+              <p class="font-body text-body-sm text-on-surface-variant">Full chronological ledger of bills and cleared payments.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 4. How it works -->
+      <section id="mobile-how-it-works" class="border-b border-outline bg-surface px-gutter-md py-gutter-xl flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-secondary uppercase tracking-wider">How It Works</span>
+          <h2 class="font-headline text-headline-md text-on-surface">
+            Five steps from bill to settled
+          </h2>
+        </div>
+
+        <div class="border border-outline rounded-md divide-y divide-outline">
+          <div class="p-gutter-md flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-secondary">Step 1</span>
+            <h3 class="font-title text-title-sm text-on-surface">Create or join a group</h3>
+            <p class="font-body text-body-sm text-on-surface-variant">Start a shared ledger or join using an invite code.</p>
+          </div>
+          <div class="p-gutter-md flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-secondary">Step 2</span>
+            <h3 class="font-title text-title-sm text-on-surface">Add an expense</h3>
+            <p class="font-body text-body-sm text-on-surface-variant">Enter the amount, who paid, and who shared it.</p>
+          </div>
+          <div class="p-gutter-md flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-secondary">Step 3</span>
+            <h3 class="font-title text-title-sm text-on-surface">Let Kharcha calculate everyone&#39;s share</h3>
+            <p class="font-body text-body-sm text-on-surface-variant">Net balances update automatically with clear math.</p>
+          </div>
+          <div class="p-gutter-md flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-secondary">Step 4</span>
+            <h3 class="font-title text-title-sm text-on-surface">Settle through UPI or manually</h3>
+            <p class="font-body text-body-sm text-on-surface-variant">Pay in your UPI app or record a cash handover.</p>
+          </div>
+          <div class="p-gutter-md flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-secondary">Step 5</span>
+            <h3 class="font-title text-title-sm text-on-surface">Confirm receipt</h3>
+            <p class="font-body text-body-sm text-on-surface-variant">Both sides confirm before the balance clears.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Everyday use cases -->
+      <section class="border-b border-outline bg-surface-container px-gutter-md py-gutter-xl flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-secondary uppercase tracking-wider">Everyday Use Cases</span>
+          <h2 class="font-headline text-headline-md text-on-surface">
+            Built for everyday groups
+          </h2>
+        </div>
+
+        <div class="bg-surface rounded-md border border-outline divide-y divide-outline">
+          <div class="p-gutter-sm flex items-center gap-gutter-sm">
+            <span class="w-8 h-8 rounded-sm bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">apartment</span>
+            </span>
+            <div>
+              <h3 class="font-title text-title-sm text-on-surface">Roommates</h3>
+              <p class="font-body text-body-sm text-on-surface-variant">Rent, electricity, Wi-Fi, and shared flat bills.</p>
+            </div>
+          </div>
+          <div class="p-gutter-sm flex items-center gap-gutter-sm">
+            <span class="w-8 h-8 rounded-sm bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">luggage</span>
+            </span>
+            <div>
+              <h3 class="font-title text-title-sm text-on-surface">Friends and trips</h3>
+              <p class="font-body text-body-sm text-on-surface-variant">Fuel, stays, cabs, and group meals.</p>
+            </div>
+          </div>
+          <div class="p-gutter-sm flex items-center gap-gutter-sm">
+            <span class="w-8 h-8 rounded-sm bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>
+            </span>
+            <div>
+              <h3 class="font-title text-title-sm text-on-surface">Couples</h3>
+              <p class="font-body text-body-sm text-on-surface-variant">Fair tracking of shared groceries and outings.</p>
+            </div>
+          </div>
+          <div class="p-gutter-sm flex items-center gap-gutter-sm">
+            <span class="w-8 h-8 rounded-sm bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">work</span>
+            </span>
+            <div>
+              <h3 class="font-title text-title-sm text-on-surface">Office colleagues</h3>
+              <p class="font-body text-body-sm text-on-surface-variant">Team lunches, chai runs, and cab shares.</p>
+            </div>
+          </div>
+          <div class="p-gutter-sm flex items-center gap-gutter-sm">
+            <span class="w-8 h-8 rounded-sm bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">home</span>
+            </span>
+            <div>
+              <h3 class="font-title text-title-sm text-on-surface">Shared household expenses</h3>
+              <p class="font-body text-body-sm text-on-surface-variant">Groceries, water cans, and daily supplies.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Settlement transparency -->
+      <section class="border-b border-outline bg-surface px-gutter-md py-gutter-xl">
+        <div class="bg-primary text-on-primary rounded-lg p-gutter-md flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-primary-container uppercase tracking-wider">Settlement Transparency</span>
+            <h2 class="font-headline text-headline-md text-on-primary">
+              Kharcha does not process or hold money
+            </h2>
+            <p class="font-body text-body-sm text-primary-container">
+              Payments happen directly through your existing UPI apps, and both sides confirm before a settlement clears.
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-gutter-2xs">
+            <div class="bg-surface text-on-surface rounded-sm p-gutter-sm border border-outline">
+              <span class="font-title text-title-sm text-on-surface block">No wallet or held funds</span>
+              <span class="font-body text-body-sm text-on-surface-variant">Kharcha only records who owes whom.</span>
+            </div>
+            <div class="bg-surface text-on-surface rounded-sm p-gutter-sm border border-outline">
+              <span class="font-title text-title-sm text-on-surface block">External UPI handoff</span>
+              <span class="font-body text-body-sm text-on-surface-variant">Opens GPay, PhonePe, or Paytm directly.</span>
+            </div>
+            <div class="bg-surface text-on-surface rounded-sm p-gutter-sm border border-outline">
+              <span class="font-title text-title-sm text-on-surface block">Two-sided confirmation</span>
+              <span class="font-body text-body-sm text-on-surface-variant">Receiver confirms receipt before clearing.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. App showcase -->
+      <section class="border-b border-outline bg-surface-container px-gutter-md py-gutter-xl flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-secondary uppercase tracking-wider">App Showcase</span>
+          <h2 class="font-headline text-headline-md text-on-surface">
+            Inside the Android app
+          </h2>
+        </div>
+
+        <div class="flex gap-gutter-sm overflow-x-auto pb-gutter-xs">
+          <div class="w-[220px] shrink-0 flex flex-col gap-gutter-xs">
+            <div class="bg-on-surface rounded-lg p-gutter-2xs border border-on-surface">
+              <div class="bg-surface rounded-md overflow-hidden border border-outline">
+                <div class="bg-primary text-on-primary px-gutter-sm py-gutter-xs">
+                  <span class="font-headline text-label-md">Add Expense</span>
+                </div>
+                <div class="p-gutter-sm flex flex-col gap-gutter-xs">
+                  <span class="font-headline text-title-md text-on-surface tabular-nums">₹2,400</span>
+                  <span class="font-body text-label-sm text-on-surface-variant">Dinner at Spice Route</span>
+                  <span class="mt-gutter-xs py-gutter-xs rounded-sm bg-primary text-on-primary text-center font-label text-label-sm">Save Bill</span>
+                </div>
+              </div>
+            </div>
+            <span class="font-title text-label-md text-on-surface text-center">Add Expense</span>
+          </div>
+
+          <div class="w-[220px] shrink-0 flex flex-col gap-gutter-xs">
+            <div class="bg-on-surface rounded-lg p-gutter-2xs border border-on-surface">
+              <div class="bg-surface rounded-md overflow-hidden border border-outline">
+                <div class="bg-primary text-on-primary px-gutter-sm py-gutter-xs">
+                  <span class="font-headline text-label-md">Expense Details</span>
+                </div>
+                <div class="p-gutter-sm flex flex-col gap-gutter-xs">
+                  <span class="font-headline text-title-md text-primary tabular-nums">₹2,400</span>
+                  <span class="font-body text-label-sm text-on-surface-variant">Split equally (4 people)</span>
+                  <span class="font-label text-label-sm text-secondary tabular-nums">₹600 per person</span>
+                </div>
+              </div>
+            </div>
+            <span class="font-title text-label-md text-on-surface text-center">Bill Breakdown</span>
+          </div>
+
+          <div class="w-[220px] shrink-0 flex flex-col gap-gutter-xs">
+            <div class="bg-on-surface rounded-lg p-gutter-2xs border border-on-surface">
+              <div class="bg-surface rounded-md overflow-hidden border border-outline">
+                <div class="bg-primary text-on-primary px-gutter-sm py-gutter-xs">
+                  <span class="font-headline text-label-md">Settlements</span>
+                </div>
+                <div class="p-gutter-sm flex flex-col gap-gutter-xs">
+                  <span class="font-title text-label-md text-on-surface">Rohan paid ₹1,250</span>
+                  <span class="font-body text-label-sm text-on-surface-variant">Via UPI · Pending confirmation</span>
+                  <span class="mt-gutter-xs py-gutter-xs rounded-sm bg-primary text-on-primary text-center font-label text-label-sm">Confirm Receipt</span>
+                </div>
+              </div>
+            </div>
+            <span class="font-title text-label-md text-on-surface text-center">Settlements</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. FAQ -->
+      <section id="mobile-faq" class="border-b border-outline bg-surface px-gutter-md py-gutter-xl flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-secondary uppercase tracking-wider">FAQ</span>
+          <h2 class="font-headline text-headline-md text-on-surface">
+            Frequently asked questions
+          </h2>
+        </div>
+
+        <div class="border border-outline rounded-md divide-y divide-outline">
+          <details class="group p-gutter-sm" open>
+            <summary class="flex items-center justify-between gap-gutter-sm cursor-pointer list-none">
+              <span class="font-title text-title-sm text-on-surface">What is Kharcha?</span>
+              <span class="material-symbols-outlined text-[18px] text-on-surface-variant group-open:rotate-180 transition-transform duration-state-change" aria-hidden="true">expand_more</span>
+            </summary>
+            <p class="font-body text-body-sm text-on-surface-variant pt-gutter-xs">
+              Kharcha is an Android app for splitting group bills and settling balances transparently.
+            </p>
+          </details>
+          <details class="group p-gutter-sm">
+            <summary class="flex items-center justify-between gap-gutter-sm cursor-pointer list-none">
+              <span class="font-title text-title-sm text-on-surface">How do I join a group?</span>
+              <span class="material-symbols-outlined text-[18px] text-on-surface-variant group-open:rotate-180 transition-transform duration-state-change" aria-hidden="true">expand_more</span>
+            </summary>
+            <p class="font-body text-body-sm text-on-surface-variant pt-gutter-xs">
+              Open Groups, tap Join Group, and enter the invite code shared by a group member.
+            </p>
+          </details>
+          <details class="group p-gutter-sm">
+            <summary class="flex items-center justify-between gap-gutter-sm cursor-pointer list-none">
+              <span class="font-title text-title-sm text-on-surface">Does Kharcha process payments?</span>
+              <span class="material-symbols-outlined text-[18px] text-on-surface-variant group-open:rotate-180 transition-transform duration-state-change" aria-hidden="true">expand_more</span>
+            </summary>
+            <p class="font-body text-body-sm text-on-surface-variant pt-gutter-xs">
+              No. Payments happen through your existing UPI apps or cash; Kharcha never holds funds.
+            </p>
+          </details>
+          <details class="group p-gutter-sm">
+            <summary class="flex items-center justify-between gap-gutter-sm cursor-pointer list-none">
+              <span class="font-title text-title-sm text-on-surface">How are settlements confirmed?</span>
+              <span class="material-symbols-outlined text-[18px] text-on-surface-variant group-open:rotate-180 transition-transform duration-state-change" aria-hidden="true">expand_more</span>
+            </summary>
+            <p class="font-body text-body-sm text-on-surface-variant pt-gutter-xs">
+              Both sides confirm: the payer marks Paid and the receiver confirms receipt before clearing.
+            </p>
+          </details>
+          <details class="group p-gutter-sm">
+            <summary class="flex items-center justify-between gap-gutter-sm cursor-pointer list-none">
+              <span class="font-title text-title-sm text-on-surface">How do I install the Android application?</span>
+              <span class="material-symbols-outlined text-[18px] text-on-surface-variant group-open:rotate-180 transition-transform duration-state-change" aria-hidden="true">expand_more</span>
+            </summary>
+            <p class="font-body text-body-sm text-on-surface-variant pt-gutter-xs">
+              The Android APK is not yet available for download.
+            </p>
+          </details>
+        </div>
+      </section>
+
+      <!-- 9. Final download section -->
+      <section id="mobile-download" class="bg-primary text-on-primary px-gutter-md py-gutter-xl flex flex-col items-center text-center gap-gutter-md">
+        <div class="w-10 h-10 rounded-sm overflow-hidden border border-secondary bg-primary shrink-0">
+          <img src="logo.png" alt="Kharcha logo" class="w-full h-full object-cover">
+        </div>
+        <h2 class="font-headline text-headline-lg text-on-primary text-balance">
+          Good friendships. Clear accounts.
+        </h2>
+        <p class="font-body text-body-md text-primary-container">
+          Kharcha for Android is coming soon.</p>
+        <button type="button" onclick="openApkModal()" class="w-full inline-flex items-center justify-center gap-gutter-2xs px-gutter-md py-gutter-sm min-h-[48px] rounded-sm bg-surface text-primary font-label text-label-lg">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+          <span>Download Kharcha for Android</span>
+        </button>
+        <span class="font-label text-label-sm text-primary-container">Direct Android APK · Coming soon</span>
+      </section>
+    </main>
+
+    <!-- 10. Footer -->
+    <footer class="bg-surface border-t border-outline px-gutter-md py-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex items-center gap-gutter-2xs">
+        <div class="w-7 h-7 rounded-sm overflow-hidden border border-outline bg-primary shrink-0">
+          <img src="logo.png" alt="Kharcha logo" class="w-full h-full object-cover">
+        </div>
+        <span class="font-headline text-title-sm text-on-surface">Kharcha</span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-gutter-md">
+
+
+
+      </div>
+
+      <span class="font-body text-body-sm text-on-surface-variant">© 2026 Kharcha. All rights reserved.</span>
+    </footer>
+  </div>
+
+  <!-- Direct Android APK Download Dialog -->
+  </div>
+
+<dialog id="availability" class="m-auto rounded-lg p-gutter-lg max-w-[90vw]" aria-labelledby="status">
+  <h2 id="status" class="font-headline text-headline-md">Kharcha for Android</h2>
+  <p class="my-gutter-md">The signed Android APK is not yet available.</p>
+  <form method="dialog"><button class="rounded-sm bg-primary text-white px-gutter-lg py-gutter-sm">Close</button></form>
+</dialog>
+<script>
+function openApkModal() {
+  document.querySelector('#availability').showModal();
+}
+function toggleMobileMenu() {
+  const nav = document.querySelector('#mobile-nav');
+  nav.hidden = !nav.hidden;
+  const icon = document.querySelector('#menu-icon');
+  icon.textContent = nav.hidden ? 'menu' : 'close';
+  icon.closest('button').setAttribute('aria-expanded', String(!nav.hidden));
+}
+</script>
+</body></html>

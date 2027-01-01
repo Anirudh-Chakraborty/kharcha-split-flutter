@@ -1,3 +1,4 @@
+import 'widget_preview.dart';
 import '../auth/repository.dart';
 
 import 'dart:async';
@@ -242,12 +243,14 @@ class _DashboardShellState extends State<DashboardShell>
           if (!pop) go(TabPage.home);
         },
         child: Scaffold(
-          appBar: LedgerHeader(
-            data?.net,
-            auth.name!,
-            () => go(TabPage.profile),
-          ),
+          appBar: tab == TabPage.add
+              ? AppBar(
+                  leading: BackButton(onPressed: () => go(TabPage.home)),
+                  title: const Text('Select Group'),
+                )
+              : LedgerHeader(data?.net, auth.name!, () => go(TabPage.profile)),
           bottomNavigationBar: NavigationBar(
+            height: 72,
             backgroundColor: Colors.white,
             indicatorColor: mint,
             selectedIndex: tab.index,
@@ -274,7 +277,9 @@ class _DashboardShellState extends State<DashboardShell>
                     for (final page in TabPage.values)
                       if (page == TabPage.profile)
                         list(page, [
-                          section('Profile'),
+                          if (tab == TabPage.profile)
+                            InboxPanel(auth, profile: true),
+                          section('Account & app'),
                           if (auth.repo.outbox case final box?) ...[
                             ListTile(
                               leading: const Icon(Icons.cloud_sync),
@@ -294,25 +299,15 @@ class _DashboardShellState extends State<DashboardShell>
                               subtitle: const Text(
                                 'Anyone who sees your home screen can see cached balances.',
                               ),
-                              onTap: () async {
-                                if (await pushChannel.invokeMethod<bool>(
-                                          'pin',
-                                        ) !=
-                                        true &&
-                                    context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text(
-                                        'Use the launcher widget picker to add Kharcha.',
-                                      ),
-                                    ),
-                                  );
-                                }
-                              },
+                              onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) =>
+                                      WidgetPreview(data, pushChannel),
+                                ),
+                              ),
                             ),
                           ],
-                          if (tab == TabPage.profile)
-                            InboxPanel(auth, profile: true),
                           ListTile(
                             title: const Text('Receiving UPI ID'),
                             trailing: const Icon(Icons.edit),
@@ -383,7 +378,12 @@ class _DashboardShellState extends State<DashboardShell>
   Widget list(TabPage page, List<Widget> children) => ListView(
     primary: false,
     key: PageStorageKey(page),
-    padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+    padding: EdgeInsets.fromLTRB(
+      16,
+      page == TabPage.add || page == TabPage.profile ? 16 : 0,
+      16,
+      32,
+    ),
     children: children,
   );
   Widget section(String name) => Padding(
@@ -452,7 +452,7 @@ class _DashboardShellState extends State<DashboardShell>
     ];
     return switch (page) {
       TabPage.home => [
-        Row(
+        SummaryBand(
           children: [
             Metric('You owe', rupees(data.owe), color: clay),
             const SizedBox(width: 10),
@@ -508,7 +508,7 @@ class _DashboardShellState extends State<DashboardShell>
         ...groupCards,
       ],
       TabPage.groups => [
-        Row(
+        SummaryBand(
           children: [
             Metric('Active Groups', '${data.groups.length}'),
             const SizedBox(width: 10),
@@ -537,7 +537,6 @@ class _DashboardShellState extends State<DashboardShell>
         ...groupCards,
       ],
       TabPage.add => [
-        section('Select Group'),
         const Text('Choose where to add this bill'),
         const SizedBox(height: 16),
         SearchInput(
@@ -557,7 +556,7 @@ class _DashboardShellState extends State<DashboardShell>
         ),
       ],
       TabPage.activity => [
-        Row(
+        SummaryBand(
           children: [
             Metric('Needs your confirmation', '${incoming.length}'),
             const SizedBox(width: 10),

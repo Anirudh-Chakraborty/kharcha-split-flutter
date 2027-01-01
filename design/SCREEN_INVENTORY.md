@@ -116,3 +116,7 @@ Read-only inspection of Stitch 5957279063089892051, both 390 × 884 references.
 - Profile → Add widget (node_1998802027748491714) presents a visibility warning and Android pin request. The native launcher renders the balance summary and shortcuts. The launcher supplies placement preview. Net, update time, stale and empty states extend the reference. Android 16 launcher placement verified at 4 × 3.
 
 These adaptations await visual review. No pixel comparison or large-text device verification was performed.
+
+## Phase 9 review
+
+The [paired screen audit](../docs/PHASE_9.md) supersedes earlier font and HTML availability notes. Inter and Manrope are bundled. The 30 selected entries were retrieved by Stitch MCP file name. Distinct split configuration and widget setup are implemented. Exact launcher sizes, a detailed launcher layout, native glyph parity and unverified transitions remain open.
