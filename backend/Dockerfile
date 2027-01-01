@@ -10,4 +10,4 @@ WORKDIR /app
 COPY --from=build /app.jar app.jar
 USER 10001:10001
 EXPOSE 10000
-ENTRYPOINT ["java", "-XX:MaxRAMPercentage=65", "-jar", "app.jar", "--spring.profiles.active=prod"]
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=50", "-XX:ActiveProcessorCount=2", "-jar", "app.jar", "--spring.profiles.active=prod"]

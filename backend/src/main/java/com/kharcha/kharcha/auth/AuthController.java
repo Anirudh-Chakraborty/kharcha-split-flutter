@@ -126,8 +126,8 @@ class RecoveryMail {
     @Async
     public void send(String email, boolean verify) {
         try {
-            var smtp = sender.getIfAvailable();
-            if (smtp == null || from.isBlank()) return;
+            var delivery = sender.getIfAvailable();
+            if (delivery == null || from.isBlank()) return;
             (verify ? auth.verification(email) : auth.recovery(email)).ifPresent(code -> {
                 var message = new SimpleMailMessage();
                 message.setFrom(from);
@@ -136,7 +136,7 @@ class RecoveryMail {
                 message.setSubject(verify ? "Verify your Kharcha email" : "Reset your Kharcha password");
                 message.setText("Paste this code in Kharcha within 15 minutes:\n" + code
                     + (url.startsWith("https://") ? "\n" + url + "#token=" + code : ""));
-                smtp.send(message);
+                delivery.send(message);
             });
         } catch (RuntimeException ignored) {
             System.getLogger("auth").log(System.Logger.Level.WARNING, "Recovery mail failed");
