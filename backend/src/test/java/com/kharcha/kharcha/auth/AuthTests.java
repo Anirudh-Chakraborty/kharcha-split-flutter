@@ -38,6 +38,12 @@ class AuthTests {
         return result.body();
     }
 
+    @Test void publicHealthIsReadOnly() throws Exception {
+        assertEquals("OK", request("/health", null, 200));
+        request("/health", Map.of(), 401);
+        request("/health/details", null, 401);
+    }
+
     @Test void lifecycle() throws Exception {
         request("me",null,401);
         request("register",Map.of("email","bad"),400);

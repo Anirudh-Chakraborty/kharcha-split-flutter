@@ -1,0 +1,8 @@
+**
+!mvnw
+!pom.xml
+!.mvn/wrapper/maven-wrapper.properties
+!src/main/java/**/*.java
+!src/main/resources/application.properties
+!src/main/resources/application-prod.properties
+!src/main/resources/db/migration/*.sql

@@ -58,3 +58,5 @@ Authenticated /api/inbox GET returns events (id, actor, groupName, kind, amountP
 
 ## Phase 8
 POST /api/groups/{group}/bills/sync takes the Phase 4 create body with its UUID as persistent key. Returns 200 {id} on commit or matching replay by the same active creator in the same group, including after subsequent edits or soft deletion. Changed input or other key collision returns 409. Existing validation and access errors apply.
+
+GET /health is public and returns HTTP 200 with plain text OK for process liveness only.

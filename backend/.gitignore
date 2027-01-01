@@ -31,3 +31,9 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Render and Google application credentials
+service-account*.json
+application_default_credentials.json
+*.pem
+*.key

@@ -52,6 +52,7 @@ class Security {
         return http.csrf(c -> c.disable())
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(a -> a.requestMatchers("/api/auth/me", "/api/inbox", "/api/inbox/**", "/api/dashboard", "/api/balances", "/api/groups", "/api/groups/**").authenticated()
+                .requestMatchers(org.springframework.http.HttpMethod.GET, "/health").permitAll()
                 .requestMatchers("/api/auth/register", "/api/auth/login", "/api/auth/refresh",
                     "/api/auth/google", "/api/auth/google/link", "/api/auth/verify-email",
                     "/api/auth/resend-verification", "/api/auth/logout", "/api/auth/forgot-password", "/api/auth/reset-password")
